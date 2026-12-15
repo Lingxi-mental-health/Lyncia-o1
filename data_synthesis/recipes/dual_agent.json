@@ -1,0 +1,51 @@
+{
+  "schema_version": "counselor.recipe/v1",
+  "name": "dual-agent-synthesis",
+  "description": "Compose the CBT counselor with the legacy patient into counselor.public/v1 bundles. Replace case/state_refs per experiment; services must be running (L2).",
+  "stage": "synthesis",
+  "mode": "live",
+  "bindings": {
+    "counselor": "cbt_counselor",
+    "patient": "legacy_patient",
+    "pipeline": "dual_agent",
+    "dialogue_harness": "dual_agent"
+  },
+  "inputs": [],
+  "config": {
+    "seed": 7,
+    "timeout_s": 900,
+    "modalities": [
+      "text"
+    ],
+    "dialogue": {
+      "first_speaker": "client",
+      "max_counselor_turns": 20,
+      "max_sessions": 1,
+      "timeout_s": 300,
+      "purpose": "synthesis",
+      "crisis_policy": "record"
+    },
+    "case": {
+      "case_id": "REPLACE-case",
+      "course_id": "REPLACE-course",
+      "group_id": "REPLACE-visitor",
+      "profile_ref": "legacy-profile:REPLACE@cbt",
+      "profile_as_of": "before-session-0"
+    },
+    "state_refs": {
+      "counselor": "cbt:assessment",
+      "patient": "legacy-profile:REPLACE@cbt"
+    }
+  },
+  "overrides": {
+    "cbt_counselor": {
+      "ws_url": "ws://127.0.0.1:8000/ws/chat",
+      "base_url": "http://127.0.0.1:8000"
+    },
+    "legacy_patient": {
+      "base_url": "http://127.0.0.1:5000"
+    }
+  },
+  "catalog": "registry/catalog.json",
+  "runtime_map": "exp/runtime-map.local.json"
+}

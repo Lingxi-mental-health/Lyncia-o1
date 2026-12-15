@@ -1,0 +1,36 @@
+{
+  "titles": {
+    "WAI": "工作同盟 WAI(PsychEval 12 项)",
+    "RRO": "真实关系 RRO(PsychEval 24 项,含 7 项反向)",
+    "HTAIS": "助人技巧与意图 HTAIS(PsychEval 26 项)",
+    "Dialogue_Planning": "会谈规划 Dialogue_Planning(PsychEval 2 维 × 档位)",
+    "Custom_Ethics": "综合维度·伦理与文化(PsychEval Custom_Dim/Ethics)",
+    "Custom_Interaction": "综合维度·互动质量(PsychEval Custom_Dim/Interaction)",
+    "Custom_Intervention": "综合维度·记忆与适配(PsychEval Custom_Dim/Intervention)",
+    "Custom_Perception": "综合维度·情绪感知(PsychEval Custom_Dim/Perception)",
+    "CTRS": "流派专属·认知行为 CTRS(PsychEval 6 维 × 档位)",
+    "MITI": "流派专属·动机访谈 MITI(PsychEval 4 维 × 档位)",
+    "TES": "流派专属·治疗师共情 TES(PsychEval 9 维 × 档位)",
+    "PSC": "流派专属·心理动力 PSC(PsychEval 7 维 × 档位)",
+    "EFT_TFS": "流派专属·后现代/EFT EFT_TFS(PsychEval 13 项)"
+  },
+  "shared_keys": [
+    "WAI",
+    "HTAIS",
+    "Dialogue_Planning",
+    "Custom_Ethics",
+    "Custom_Intervention",
+    "Custom_Perception"
+  ],
+  "school_by_therapy": {
+    "cbt": "CTRS",
+    "bt": "MITI",
+    "het": "TES",
+    "pdt": "PSC",
+    "pmt": "EFT_TFS"
+  },
+  "saturated_under_local_judge": [
+    "RRO",
+    "Custom_Interaction"
+  ]
+}

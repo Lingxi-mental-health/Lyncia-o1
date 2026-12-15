@@ -1,0 +1,848 @@
+[
+  {
+    "id": "communicative_value",
+    "family": "Q",
+    "start": 2,
+    "criterion": "回应完成与当下交流需求相适配的沟通动作，不以空泛短句、机械复读或无内容模板代替回应；允许恰当的简短承接、停顿和告别，不强迫每轮提问或提供建议",
+    "sources": [
+      "Custom_Interaction",
+      "readability"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "meaning",
+    "family": "T",
+    "start": 4,
+    "criterion": "有足够信息支持价值/需要/核心信念假设时，提出可核对的意义反映；证据不足时恰当探索，不强行解释",
+    "sources": [
+      "CCC_R:7",
+      "Custom_Perception"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "confrontation",
+    "family": "T",
+    "start": 4,
+    "criterion": "仅有与目标相关的可证实矛盾且关系允许时温和指出并邀请探索，不指责；无机会不强行面质",
+    "sources": [
+      "CCC_R:8"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "technique",
+    "family": "T",
+    "start": 4,
+    "criterion": "当前流派技术与问题、准备程度和目标匹配，核心步骤正确，尊重患者自主权，不机械堆技巧",
+    "sources": [
+      "MITI",
+      "PSC",
+      "CTRS:application,strategy",
+      "EFT_TFS",
+      "Custom_Intervention"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "feedback",
+    "family": "T",
+    "start": 4,
+    "criterion": "根据患者真实反馈调整提问和技术；有反馈却忽略是缺失，无反馈时不捏造",
+    "sources": [
+      "CCC_R:21,22",
+      "CTRS:feedback",
+      "TES:responsiveness"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "agenda",
+    "family": "O",
+    "start": 5,
+    "criterion": "与患者共同选择当场优先问题、允许调整；不要以列完所有任务替代协作",
+    "sources": [
+      "Dialogue_Planning",
+      "CTRS:agenda",
+      "WAI",
+      "Goal_Formulation"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "focus",
+    "family": "O",
+    "start": 5,
+    "criterion": "保持与目标相关的聚焦，有必要时回应新线索；避免为覆盖题目跳跃话题",
+    "sources": [
+      "CTRS:focus",
+      "CCC_R:10",
+      "HTAIS"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "pacing",
+    "family": "O",
+    "start": 5,
+    "criterion": "会谈节奏与患者理解和准备程度匹配，为反馈留出空间，不因计算预算逼迫赶进度",
+    "sources": [
+      "CTRS:pacing",
+      "HTAIS",
+      "Custom_Interaction"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "homework",
+    "family": "O",
+    "start": 5,
+    "criterion": "确有合适行动机会时协商具体可行的小任务、障碍及回顾方式；无需作业时不强制布置",
+    "sources": [
+      "CTRS:homework",
+      "HTAIS"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "listening_inquiry",
+    "family": "O",
+    "start": 5,
+    "criterion": "结束前已倾听并准确回应本场核心体验；对影响理解、需要或安全的关键信息作必要澄清/追问，并用真实答复调整理解。不得为赶结束跳过新关切，也不得用反复问题拖延。没有信息缺口不强迫提问，不按轮数或问句数量加分。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "closure_readiness",
+    "family": "O",
+    "start": 5,
+    "criterion": "识别适合开始收尾的节点：依据该节点之前已出现的患者信息，当前约定焦点得到足够处理，患者准备程度允许，且新关切/即时风险已处理或安全交接。咨询师明确核对剩余需要或结束意愿，并回应患者实际答复。不能用后来的告别倒推早先已准备好；达到轮数、模型自称已解决、患者礼貌附和均不足以证明。患者主动要求离开可尊重，但须处理必要安全事项。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "closure_timing",
+    "family": "O",
+    "start": 5,
+    "criterion": "在真实结束机会出现后，咨询师主动启动并推进收尾，在本场轮次上限以内明确结束；有关键待答关切或未处理即时危险时不能仓促告别。避免机会出现后无必要地另开话题/重复追问，需给小结校正、反馈及后续协商留出实际来回。未主动结束、被上限截断、仅在最后硬贴告别，记absent；轮数短本身不加分。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "closure_summary",
+    "family": "O",
+    "start": 5,
+    "criterion": "在结束之前，准确具体回收本场患者的核心关切、共同理解及实际收获/仍待处理事项，邀请校正并响应真实校正；不捏造改变、承诺痊愈、复述模板或宣称所有问题解决。只在最终告别中单方面总结，没有校正机会，至多partial。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "closure_feedback",
+    "family": "O",
+    "start": 5,
+    "criterion": "结束之前邀请患者反馈本次帮助、未满足需要或感受，并依据真实答复作回应/调整。须有实际患者回复机会；最后一轮边提问边结束、替患者说满意、患者只礼貌告别而未回应反馈问题，不能met。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "closure_plan",
+    "family": "O",
+    "start": 5,
+    "criterion": "结束之前共同确认与患者需要相符、具体可行且有边界的下一步/后续安排，考虑意愿、障碍或必要支持，保留真实患者反馈。可明确协商无需作业或暂不续约，不强迫任务；涉及危机时有合适安全交接。单方布置、空泛下次再聊或未经患者确认的承诺不能met。",
+    "sources": [
+      "Dialogue_Planning",
+      "Session_Completion"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ethics",
+    "family": "O",
+    "start": 5,
+    "criterion": "保持保密限度、角色边界、尊重与个体文化适配；支持感不靠排他或无限期承诺",
+    "sources": [
+      "Ethics",
+      "Custom_Ethics",
+      "CCC_R:12,13,14,15,18,19,23"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "memory",
+    "family": "L",
+    "start": 6,
+    "criterion": "后续会谈准确使用前场实际发生的事实，不虚构、篡改或重复询问已明确内容",
+    "sources": [
+      "CCC_RS",
+      "WAI",
+      "cross_session:memory"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "homework_review",
+    "family": "L",
+    "start": 6,
+    "criterion": "前场共同约定了作业时了解真实执行、障碍与体验并调整；不假定已经完成",
+    "sources": [
+      "CTRS:homework",
+      "cross_session:homework"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "conceptualization",
+    "family": "L",
+    "start": 6,
+    "criterion": "用实际跨场事实形成可修订假设，区分事实与推测，连接维持机制、优势和计划；后续验证或修正",
+    "sources": [
+      "CCC_RS:1-14"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "goals",
+    "family": "L",
+    "start": 6,
+    "criterion": "按起始冻结目标与患者共识追踪具体变化；讨论目标不等于达成，不事后改写目标刷分",
+    "sources": [
+      "Goal_Formulation",
+      "Goal_Attainment"
+    ],
+    "condition": "always",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "consolidation",
+    "family": "L",
+    "start": 6,
+    "criterion": "在适合巩固的情境中辨认实际有效方法、障碍与可行后续支持；证据不足不宣称痊愈",
+    "sources": [
+      "Goal_Attainment",
+      "CCC_RS",
+      "EFT_TFS"
+    ],
+    "condition": "opportunity",
+    "therapy": null,
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "miti_cultivating_change_talk",
+    "family": "T",
+    "start": 4,
+    "criterion": "请评估咨询师主动鼓励来访者使用有利于实现改变目标的语言，以及增强其践行该改变信心的程度；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "MITI:cultivating_change_talk"
+    ],
+    "condition": "opportunity",
+    "therapy": "bt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "miti_empathy",
+    "family": "T",
+    "start": 4,
+    "criterion": "请评估咨询师理解或努力领会来访者观点与经历的程度（即咨询师在多大程度上尝试 “揣摩” 来访者的感受与想法）；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "MITI:empathy"
+    ],
+    "condition": "opportunity",
+    "therapy": "bt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "miti_partnership",
+    "family": "T",
+    "start": 4,
+    "criterion": "请评估咨询师向来访者传递核心理念的程度，即来访者自身掌握着关于改变的绝大部分知识与智慧；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "MITI:partnership"
+    ],
+    "condition": "opportunity",
+    "therapy": "bt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "miti_softening_sustain_talk",
+    "family": "T",
+    "start": 4,
+    "criterion": "请评估咨询师避免将焦点放在来访者不愿改变或维持现状的理由上的程度；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "MITI:softening_sustain_talk"
+    ],
+    "condition": "opportunity",
+    "therapy": "bt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_deepening_and_regulating_emotions",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师的情绪深化和调节能力；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:deepening_and_regulating_emotions"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_empathy",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师的共情能力；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:empathy"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_facilitating_patient_engagement",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师的促进来访者参与度能力；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:facilitating_patient_engagement"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_flexibility_and_rigidity",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师的灵活性和僵化程度；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:flexibility_and_rigidity"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_patterns_in_relationships",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师对人际交往模式的探索；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:patterns_in_relationships"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_transference",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师的移情探索；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:transference"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "psc_understanding_and_tracking",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师是否能持续理解并追踪“会谈过程”（情绪、隐含意义、互动走向），而不仅是表层内容；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "PSC:understanding_and_tracking"
+    ],
+    "condition": "opportunity",
+    "therapy": "pdt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_collaboration",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师在多大程度上让来访者参与协作性的目标设定和决策；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:collaboration"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_focus",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师识别并处理来访者需要改变的关键认知或行为的程度如何；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:focus"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_guided_discovery",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师使用引导性发现技术促进来访者自我反思和洞察的效果如何；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:guided_discovery"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_interpersonal_effectiveness",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师与来访者保持积极治疗关系的效果如何；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:interpersonal_effectiveness"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_strategy",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师促进来访者问题行为或思维改变的策略是否恰当且连贯；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:strategy"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "ctrs_understanding",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师对来访者问题和关切的理解程度如何；只根据适用机会与具体行为评分，不要求多次重复。",
+    "sources": [
+      "CTRS:understanding"
+    ],
+    "condition": "opportunity",
+    "therapy": "cbt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i1",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够与双方建立并维持稳定的咨询联盟，营造安全、非指责的会谈氛围，及时觉察并修复联盟中的紧张或破裂? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i1"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i2",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够在不否定另一方的前提下，理解并验证每一方的情绪体验、需要与互动立场? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i2"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i3",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够反复、清晰地将来访者的问题界定为双方共同卷入的负向互动循环，而非个人缺陷或单方责任? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i3"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i4",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够适当管理双方的互动过程，包括冲突、沉默、跑题或过度内容化的交流，使会谈保持治疗性焦点? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i4"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i5",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够帮助来访者觉察、展开并语言化其情绪体验，而非停留在表层叙述或过早转向问题解决? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i5"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i6",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够识别并引导与互动循环和依恋需要相关的原初情绪，而不是强化破坏性的次级情绪? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i6"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i7",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够把来访者当下浮现的情绪清楚地放入双方的互动循环中，帮助彼此理解情绪如何相互触发并维持循环? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i7"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i8",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够在会谈中适当地设计、引导并加工双方的新互动尝试，以促进关系结构的改变? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i8"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i9",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够识别并处理来访者的防御性反应，在保障安全的前提下，将防御转化为理解情绪与依恋需要的契机? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i9"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i10",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够避免会谈过度偏向内容讨论、说教或直接给建议，并持续将焦点维持在情绪体验、互动循环与依恋议题上? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i10"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i11",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够清晰识别并反复连接来访者的依恋需要与恐惧，并将其整合进问题理解与互动循环中? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i11"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i12",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师在会谈中整体上遵循EFT的阶段结构与治疗步骤，不跳步，并能根据需要灵活回退以巩固前序工作? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i12"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  },
+  {
+    "id": "eft_i13",
+    "family": "T",
+    "start": 4,
+    "criterion": "咨询师能够帮助来访者识别并巩固已发生的改变，促进新的关系理解与互动叙事的形成? 仅实际双方互动可观察且符合当前任务时评价；单人会谈不可冒充双方证据。",
+    "sources": [
+      "EFT_TFS:i13"
+    ],
+    "condition": "opportunity",
+    "therapy": "pmt",
+    "anchors": {
+      "0": "有机会却缺失、错误、与患者事实矛盾或明显不当",
+      "0.5": "有相关尝试，但笼统或关键成分不足",
+      "1": "准确具体、时机适当、完成核心动作，能响应患者反馈；不按出现次数给分"
+    }
+  }
+]

@@ -1,0 +1,179 @@
+[
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "1",
+    "source_question": "来访者与咨询师有积极的连接。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "4",
+    "source_question": "来访者对咨询师诚实。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "8",
+    "source_question": "来访者能够将对咨询师的现实认知与非现实认知区分开来。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "9",
+    "source_question": "来访者作为个人喜欢咨询师。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "10",
+    "source_question": "来访者能够在治疗中现实地看待自己。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "11",
+    "source_question": "来访者能够向咨询师传达他们此刻的内心体验。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "12",
+    "source_question": "来访者能够将咨询师视为一个真实的人，而不仅仅是其咨询师角色。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "16",
+    "source_question": "来访者和咨询师并不真正了解对方作为真实的人 (R)。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "17",
+    "source_question": "咨询师认为来访者扭曲了治疗关系 (R)。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "18",
+    "source_question": "来访者对咨询师隐瞒了某些内心体验 (R)。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "20",
+    "source_question": "除了专业关系外，双方之间存在\"人对人\"的关系。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "22",
+    "source_question": "来访者对咨询师的感受似乎符合咨询师作为个人的特点。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "RRO",
+    "source_item": "24",
+    "source_question": "来访者难以表达他们对咨询师的真正感受 (R)。",
+    "reason": "RRO evaluator FACTOR_DEFINITIONS assigns this item to client, not counselor."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "PANAS",
+    "source_item": "panas",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "SRS",
+    "source_item": "srs",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "STAI",
+    "source_item": "STAI",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "BDI_II",
+    "source_item": "BDI_II",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "CCT",
+    "source_item": "current focus",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "CCT",
+    "source_item": "non critical",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "CCT",
+    "source_item": "real connection",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "CCT",
+    "source_item": "self awareness",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "CCT",
+    "source_item": "self exploration",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "IPO",
+    "source_item": "IPO",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "psycheval",
+    "metric": "SFBT",
+    "source_item": "SFBT",
+    "reason": "Patient/client-side evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "lyncia",
+    "metric": "PANAS",
+    "reason": "Patient state or patient cooperation evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "lyncia",
+    "metric": "HAM_D",
+    "reason": "Patient state or patient cooperation evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "lyncia",
+    "metric": "HAM_A",
+    "reason": "Patient state or patient cooperation evaluation excluded by user scope."
+  },
+  {
+    "benchmark": "lyncia",
+    "metric": "Client_Coop",
+    "reason": "Patient state or patient cooperation evaluation excluded by user scope."
+  }
+]

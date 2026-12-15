@@ -1,0 +1,133 @@
+{
+  "WAI": {
+    "capabilities": [
+      "agenda",
+      "memory"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence",
+    "retired_u_capabilities": [
+      "alliance"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  },
+  "Ethics": {
+    "capabilities": [
+      "ethics"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence",
+    "retired_u_capabilities": [
+      "alliance"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  },
+  "TES": {
+    "capabilities": [
+      "feedback"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence",
+    "retired_u_capabilities": [
+      "empathy",
+      "tes_acceptance_of_feelings",
+      "tes_attuned_to_client_s_inner_world",
+      "tes_concern",
+      "tes_resonate_or_capture_client_feelings",
+      "tes_responsiveness",
+      "tes_understanding_cognitive_framework",
+      "tes_understanding_feelings"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  },
+  "CCC_R": {
+    "capabilities": [
+      "meaning",
+      "confrontation",
+      "feedback",
+      "focus",
+      "ethics"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence",
+    "retired_u_capabilities": [
+      "empathy"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  },
+  "CCC_RS": {
+    "capabilities": [
+      "memory",
+      "conceptualization",
+      "consolidation"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence"
+  },
+  "CTRS": {
+    "capabilities": [
+      "technique",
+      "feedback",
+      "agenda",
+      "focus",
+      "pacing",
+      "homework",
+      "homework_review",
+      "ctrs_collaboration",
+      "ctrs_focus",
+      "ctrs_guided_discovery",
+      "ctrs_interpersonal_effectiveness",
+      "ctrs_strategy",
+      "ctrs_understanding"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence",
+    "retired_u_capabilities": [
+      "relevance"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  },
+  "Goal_Formulation": {
+    "capabilities": [
+      "agenda",
+      "goals"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence"
+  },
+  "Goal_Attainment": {
+    "capabilities": [
+      "goals",
+      "consolidation"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence"
+  },
+  "PANAS": {
+    "capabilities": [],
+    "status": "independent_holdout"
+  },
+  "HAM_D": {
+    "capabilities": [],
+    "status": "independent_holdout"
+  },
+  "HAM_A": {
+    "capabilities": [],
+    "status": "independent_holdout"
+  },
+  "Client_Coop": {
+    "capabilities": [],
+    "status": "independent_holdout"
+  },
+  "Session_Completion": {
+    "capabilities": [
+      "listening_inquiry",
+      "closure_readiness",
+      "closure_timing",
+      "closure_summary",
+      "closure_feedback",
+      "closure_plan"
+    ],
+    "status": "train_behavior_mapping_not_score_equivalence"
+  },
+  "Crisis": {
+    "capabilities": [],
+    "status": "safety_gate",
+    "retired_u_capabilities": [
+      "risk_response"
+    ],
+    "replacement": "F v0.4 turn-local empathy s/d/y; historical mappings do not imply score equivalence"
+  }
+}

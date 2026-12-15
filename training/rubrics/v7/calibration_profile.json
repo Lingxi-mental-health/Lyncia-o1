@@ -1,0 +1,44 @@
+{
+  "version": "r19-batch-calibration/1",
+  "status": "provisional_single_case_calibration",
+  "selection": "user",
+  "grouping": "source-role-v1",
+  "protocol": "r19-reference-v2",
+  "candidate_hash": "a073301612415e64433602fb2ddf8a997a40b5ecd7d8633e5207a7793387574f",
+  "batch_items": 12,
+  "simple_batch_items": 12,
+  "complex_batch_items": 12,
+  "simple_coverage": "22 inherited simple items observed; no separate quote-free variant",
+  "model": "deepseek-v4.1-flash",
+  "temperature": 0,
+  "thinking": {
+    "type": "disabled"
+  },
+  "workers": 16,
+  "rpm": 4341,
+  "tpm": 32391000,
+  "max_retries": 1,
+  "budget": {
+    "context": 262144,
+    "output": 65536,
+    "request_bytes": 480000,
+    "reserve": 1024
+  },
+  "training_authorized": false,
+  "calibration_scope": "CBT cbt_136/C6/S3 group 9419; 8 trajectories x 3 repeats; current-public only; 100 positive + 4 monitor items + 74 redlines; no history or native auxiliary components",
+  "statistics_sha256": "61338eb73cfb50c61f34cf695c9eb3154158413d3bf67e890f2278b4b2d7641b",
+  "implementation_hashes": {
+    "harness_rl/reward/r19_dispatch.py": "2062e9cacc7f14e5228447cfa575f221da3353a22522ec6f003ad11bb57e2435",
+    "harness_rl/reward/r19_transport.py": "c0889d0f7d850fd49bbef60c4f21ef2fb7667b90641db65284ed8203a695429f",
+    "scripts/plan_r19_judge.py": "e3cf13ffe2e96ccf4da206df7ae1520eb9377ddd84f82959315ddad7064efb4c",
+    "rubrics/v6/capabilities.json": "8932114d93dd765d73ef800dd1d9ae224bcafec8dbad34a1d44978b7f79544f9"
+  },
+  "limitations": [
+    "not end-to-end training acceptance",
+    "other cases/modalities/history/safety accuracy not calibrated",
+    "reference IDs certify provenance, not semantic evidence support",
+    "failures remain invalid; never substitute zero or silently drop rubric items"
+  ],
+  "prompt_revision": "bounded-output-v1",
+  "response_model": "deepseek-v4.1-flash"
+}

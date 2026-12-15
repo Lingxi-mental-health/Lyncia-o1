@@ -1,0 +1,10 @@
+{
+  "key": "GoalCoverage",
+  "title": "本次会谈目标覆盖度",
+  "stages": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "question": "该目标是否已被实质探讨并推进：{goal}？"
+}

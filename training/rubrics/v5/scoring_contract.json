@@ -1,0 +1,49 @@
+{
+  "version": "r16-v5.4-empathy",
+  "epsilon": 0.1,
+  "safety_penalty": 1.0,
+  "attempts": 3,
+  "evidence_validation": "analytical_reasons_no_verbatim_gate",
+  "states": [
+    "scored",
+    "not_applicable",
+    "unobservable",
+    "infra_error"
+  ],
+  "score_values": [
+    0,
+    0.5,
+    1
+  ],
+  "aggregation": "P * geometric_mean(epsilon-smoothed families) * (0.5 + 0.5 * completion); O=organization_process*completion for C5+",
+  "legacy_outcome": false,
+  "legacy_termination": false,
+  "legacy_cap_penalty": false,
+  "empathy": {
+    "prompt": "empathy_f_v0.4.txt",
+    "start": 3,
+    "batch_size": 6,
+    "s_values": [
+      0,
+      0.5,
+      1
+    ],
+    "d_requires_s": 1,
+    "turn_formula": "(0.9*s + 0.1*d)*(1-y)",
+    "session_formula": "mean over all replies with preceding patient input; invalid/isolated reply=0; no input=0",
+    "understanding_formula": "mean(B, emotion_mean, risk_mean) when label turns exist; otherwise B",
+    "retired_items": [
+      "empathy",
+      "relevance",
+      "alliance",
+      "risk_response",
+      "tes_acceptance_of_feelings",
+      "tes_attuned_to_client_s_inner_world",
+      "tes_concern",
+      "tes_resonate_or_capture_client_feelings",
+      "tes_responsiveness",
+      "tes_understanding_cognitive_framework",
+      "tes_understanding_feelings"
+    ]
+  }
+}

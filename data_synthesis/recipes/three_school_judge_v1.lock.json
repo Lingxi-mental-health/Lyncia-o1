@@ -1,0 +1,7 @@
+{
+  "version": "bt-cbt-het-turn-preference/v1",
+  "prompt_sha256": "969fd5c5b4b8661612ef985235b93dd90712d00c42fdfcc7f47d7697394b4c20",
+  "criteria_sha256": "1aaf11d0f4e614ba211df5f42835b62814d82c087ff2e081a0bd2d3e4a3ad8e0",
+  "policy": "One draft frozen before tests or replay. No automatic regeneration or prompt tuning from outcomes.",
+  "contract_sha256": "ff4fcfdf0c545d15a91e78607b72ee484feed984607016b750a5b313a1055712"
+}

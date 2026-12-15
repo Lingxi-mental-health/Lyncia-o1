@@ -1,0 +1,3 @@
+[submodule "training/third_party/Relax"]
+	path = training/third_party/Relax
+	url = https://github.com/redai-studio/Relax.git

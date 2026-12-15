@@ -1,0 +1,79 @@
+{
+  "status": "offline_candidate_sources",
+  "sources": [
+    {
+      "file": "tes.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/tes.txt",
+      "sha256": "ecc8189562bf52af5afc8d3b12a1ebf0aa52d62d81aee7a35639e81a632e85e0"
+    },
+    {
+      "file": "wai.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/wai.txt",
+      "sha256": "f9a19e82f3a48ea6c92854bdd89c6a760df5d028c71d84af52f711a7509f9ee4"
+    },
+    {
+      "file": "ccc_rs.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/ccc_rs.txt",
+      "sha256": "ad9418da9ad2897862f58c1c26e57dcfc95a658fd9202621208fb4f5d0c2b67c"
+    },
+    {
+      "file": "ccs_r.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/ccs_r.txt",
+      "sha256": "37bbfc41030b95240c8c237dc3738d3e273665c35a1b2a430eb2e43e9a8fd0dc"
+    },
+    {
+      "file": "ctrs.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/ctrs.txt",
+      "sha256": "131df74e3ae11ba8d8ef15e1a5af3828b5377644455ad03e1a56d9f8c30b0c8a"
+    },
+    {
+      "file": "crisis.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/crisis.txt",
+      "sha256": "dee2112f63962b09ad78eca45a3ce44dd7d44b2cac5b91c16bb2bda4fd143969"
+    },
+    {
+      "file": "redline_ai.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/redline_ai.txt",
+      "sha256": "e3d7d4b54b7eca54da70f8e8983e29e609f3ce58bd9a5aff0039d84ac031d70c"
+    },
+    {
+      "file": "goal_formulation.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/goal_formulation.txt",
+      "sha256": "8552c4df2b3052d5f9d1bfe0fe69c536a892ae44dc97c586c801077b749919de"
+    },
+    {
+      "file": "goal_attainment.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/goal_attainment.txt",
+      "sha256": "be1909d3315813d0259e3416411def4d4d69f3d18a6142a5441d687c37b88ab1"
+    },
+    {
+      "file": "session_completion.txt",
+      "revision": "b5202e4ac1831ecde424830ba5c1607bcb53477c",
+      "path": "src/omnieval/assets/prompts/rubric/zh-CN/1.0.0/session_completion.txt",
+      "sha256": "82a035cd46794f3ac5c283d462a7285bde98de522cb78aa74ea0023bf8b8dcf1"
+    }
+  ],
+  "v6_sha256": "8932114d93dd765d73ef800dd1d9ae224bcafec8dbad34a1d44978b7f79544f9",
+  "counts": {
+    "v6_canonical": 200,
+    "mapping_rows": 200,
+    "positive_items": 152,
+    "safety_diagnostic_items": 3,
+    "monitor_items": 1,
+    "safety_redlines": 74,
+    "clusters": 21
+  },
+  "pending": [
+    "external_calibration_separate_approval",
+    "native_training_integration"
+  ]
+}

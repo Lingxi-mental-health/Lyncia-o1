@@ -1,0 +1,27 @@
+{
+  "schema_version": "counselor.patient-seed/v1",
+  "component_id": "omni_patient",
+  "case_id": "synthetic-work-stress",
+  "course_id": "synthetic-course",
+  "profile": {
+    "profile_id": "synthetic-work-stress",
+    "theoretical": "cbt",
+    "client_info": {
+      "static_traits": {
+        "name": "合成来访者",
+        "age": 30,
+        "occupation": "办公室职员"
+      },
+      "main_problem": "最近工作任务增加，担心做不好，晚上反复想工作。",
+      "first_talk": "最近工作多了，我总担心自己做不好。"
+    },
+    "session_plans": [
+      {
+        "session_number": 1,
+        "stage": "S1",
+        "session_goals": "讨论工作压力及当前应对方式",
+        "visitor_context": ""
+      }
+    ]
+  }
+}

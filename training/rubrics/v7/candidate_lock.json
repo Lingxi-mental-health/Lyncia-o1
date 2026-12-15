@@ -1,0 +1,20 @@
+{
+  "version": "v7.0.0-candidate.1",
+  "status": "frozen_offline_candidate",
+  "candidate_hash": "a073301612415e64433602fb2ddf8a997a40b5ecd7d8633e5207a7793387574f",
+  "length_policy": "load_only",
+  "training_authorized": false,
+  "external_calibration_authorized": false,
+  "implementation_hashes": {
+    "harness_rl/reward/r19.py": "e9b155fe171ad9f6d9cbe280bcb8cbbedb1b790c2b99c615fe7cd16131933df4",
+    "harness_rl/reward/r19_assets.py": "7279bc0ef4da5767aa8460ac83989dee78a6443d368c68a2dd42365fd58f8f10",
+    "harness_rl/reward/r19_budget.py": "371798963bd9663dc1a6c132a76985a0c51b8be2326627650372da730ee02c96",
+    "harness_rl/reward/r19_evidence.py": "5446b209fd966ad2698f26511e487f5ea13ab78f03e3abc2cc932982ba7fa953",
+    "harness_rl/reward/r19_judge.py": "f5be6669bbff65ca5c05077a57e1a326599f63f17b34bdb4af5e50ce79d7d1b9",
+    "harness_rl/reward/r19_replay.py": "227b199195f0beef21eb8eeb98d728020ac5be4222ef8a83105faa518fe4241d",
+    "scripts/build_r19_candidate.py": "3901a19a923d7f24bea1dcf9309ba01bbecffe0097f649c5c8ff204aef1dd374",
+    "scripts/preflight_r19.py": "50085e451fe2bba235fcc44c067ee9162e4b46f1c1427a2a0a76b3cc7604ab35",
+    "scripts/freeze_r19.py": "1db18acb0fda1370ad516437335c5152367bb5fd021f703219e3848c225c3eaa"
+  },
+  "decisions": "2026-11-03 user: corrected modalities; crisis monitor only; Q readability retained, D diagnostic, no O q^2; external calibration separately approved"
+}

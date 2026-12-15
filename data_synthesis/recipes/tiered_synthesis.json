@@ -1,0 +1,29 @@
+{
+  "schema_version": "counselor.recipe/v1",
+  "name": "tiered-load-segment-gate",
+  "description": "Offline tiered chain in benchmark/omni-psycheval: load PsychEval-CBT source, segment, probes, G1 gate, public projection. With the native required gates (g1+g3) the output is incomplete until the judge gate runs in an L2 run.",
+  "stage": "synthesis",
+  "mode": "live",
+  "bindings": {
+    "counselor": "tiered_bench",
+    "patient": "tiered_bench",
+    "pipeline": "tiered_bench",
+    "dialogue_harness": "tiered_bench"
+  },
+  "inputs": [],
+  "config": {
+    "seed": 7,
+    "pipeline": "load_segment_gate",
+    "source": "tests/tiered_bench/fixtures/mini_cbt.jsonl",
+    "min_sessions": 2,
+    "required_gates": [
+      "g1",
+      "g3"
+    ],
+    "probes": [],
+    "track": "rewrite"
+  },
+  "overrides": {},
+  "catalog": "registry/catalog.json",
+  "runtime_map": "exp/runtime-map.local.json"
+}

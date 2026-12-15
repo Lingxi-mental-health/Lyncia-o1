@@ -1,0 +1,70 @@
+{
+  "C1": {
+    "updates": 50,
+    "max_turns": 12,
+    "sessions": 1,
+    "active": []
+  },
+  "C2": {
+    "updates": 100,
+    "max_turns": 12,
+    "sessions": 1,
+    "active": [
+      "Q"
+    ]
+  },
+  "C3": {
+    "updates": 100,
+    "max_turns": 24,
+    "sessions": 1,
+    "active": [
+      "Q",
+      "U"
+    ]
+  },
+  "C4": {
+    "updates": 100,
+    "max_turns": 24,
+    "sessions": 1,
+    "active": [
+      "Q",
+      "U",
+      "T"
+    ]
+  },
+  "C5": {
+    "updates": 100,
+    "max_turns": 45,
+    "sessions": 1,
+    "active": [
+      "Q",
+      "U",
+      "T",
+      "O"
+    ]
+  },
+  "C6": {
+    "updates": 100,
+    "max_turns": 45,
+    "sessions": 3,
+    "active": [
+      "Q",
+      "U",
+      "T",
+      "O",
+      "L"
+    ]
+  },
+  "C7": {
+    "updates": 100,
+    "max_turns": 45,
+    "sessions": 3,
+    "active": [
+      "Q",
+      "U",
+      "T",
+      "O",
+      "L"
+    ]
+  }
+}

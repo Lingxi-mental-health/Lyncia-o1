@@ -1,0 +1,10 @@
+{
+  "base_sha": "4c29e77e00d0b0dd23977e0371e8efbc56913edd",
+  "preimages": {
+    "relax/agentic/rollout.py": "9d2e7f182807679778310d76bf19765e1cf5e114d16dbb1c322dd47698d7741c",
+    "relax/utils/arguments.py": "6be48f4a0d84e9aa03ecb43139a4c7587f46014e97ef5a6d029dd9dd19383b65",
+    "relax/distributed/ray/rollout.py": "5895c4adb4e3908a9f6d6e8a5b1b79ce4e02af7a37784a58e3464ef7d0aa3e37",
+    "relax/backends/megatron/actor.py": "bd0f33a416a48fe2c46e353d39229e0a6b248eaa3e527100bfb70862f130635e",
+    "relax/agentic/pipeline/prepare.py": "d3ccb240d8ab67dd7e8735193eaa348f01b3ad01703e319a6463d510ee9f188d"
+  }
+}

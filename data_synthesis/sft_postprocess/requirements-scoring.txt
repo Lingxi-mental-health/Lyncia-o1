@@ -1,0 +1,5 @@
+# Isolated SFT smoke runtime; does not change the training environment.
+# Versions exercised by the 2026-10-23 eight-request Qianfan smoke.
+openai==3.37.0
+httpx==0.28.1
+jsonschema==4.26.0

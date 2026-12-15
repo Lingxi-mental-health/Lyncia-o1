@@ -1,0 +1,26 @@
+{
+  "schema_version": "counselor.recipe/v1",
+  "name": "tiered-sop",
+  "description": "Native SOP pipeline (python -m tiered_bench.sop) with judge models; requires allow_network=true and an L2 budget. Fails closed otherwise.",
+  "stage": "synthesis",
+  "mode": "live",
+  "bindings": {
+    "counselor": "tiered_bench",
+    "patient": "tiered_bench",
+    "pipeline": "tiered_bench",
+    "dialogue_harness": "tiered_bench"
+  },
+  "inputs": [],
+  "config": {
+    "seed": 7,
+    "pipeline": "sop",
+    "allow_network": false,
+    "native_args": [
+      "--help"
+    ],
+    "timeout_s": 3600
+  },
+  "overrides": {},
+  "catalog": "registry/catalog.json",
+  "runtime_map": "exp/runtime-map.local.json"
+}

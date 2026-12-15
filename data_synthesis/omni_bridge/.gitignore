@@ -1,0 +1,7 @@
+# 桥接生成的临时 dataset 与评测输出，不入库
+data/
+outputs/
+__pycache__/
+*.pyc
+# 报告随附的整段录音（大 wav），随结果目录归档、不入库
+reports/*/audio/

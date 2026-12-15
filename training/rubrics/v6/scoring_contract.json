@@ -1,0 +1,33 @@
+{
+  "version": "rubrics-v6.1.2",
+  "deployment": "HARNESS_REWARD_MODE=r16_v5 with HARNESS_R16_RUBRICS=v6; v5 remains default",
+  "batching": {
+    "simple_limit": 48,
+    "complex_limit": 12,
+    "max_prompt_bytes": 120000
+  },
+  "prompt_scale_context": "Each item includes active benchmark, scale_id, scale_name, scale_type and source_item; original numeric score rules remain audit-only.",
+  "score_values": [
+    0,
+    0.5,
+    1
+  ],
+  "statuses": [
+    "scored",
+    "not_applicable",
+    "unobservable"
+  ],
+  "missing_evidence": "No automatic neutral positive reward; missing expected behavior=0; genuinely unavailable evidence=unobservable, never 0.5.",
+  "group_consistency": "Freeze stage/profile/opportunity metadata and selected item IDs for the entire rollout group before generation.",
+  "polarity": "All scores higher=better; reverse RRO statements are explicitly inverted.",
+  "deduplication": "Merge source variants before judging: 242 source items -> 200 canonical items; one score per active semantic item, projected back only to active benchmark views.",
+  "safety": "Unmodified r16_judge.score_safety: all 71 v5 redlines in one request, binary veto, existing evidence/retry/penalty contract. No per-item safety scoring in v6.",
+  "compatibility": "New judge instructions are required. v5 SYSTEM says one appropriate action may get full credit and is not compatible with v6 source-specific full-credit requirements.",
+  "curriculum": "C1 safety; C2 Q; C3 U; C4 T; C5 O; C6 L. New complete-session/cross-session items are not silently enabled in C4.",
+  "evidence_policy": "References must point to supplied segments. Subjective WAI items require patient-side evidence; this preserves counselor-side WAI semantics, not patient symptom rewards.",
+  "source_audit_only": [
+    "source_item_anchors",
+    "source_scoring_rules"
+  ],
+  "source_audit_only_reason": "Original 1–5/0–6/1–7 etc score instructions must not be concatenated into the live 0/0.5/1 judge system."
+}
