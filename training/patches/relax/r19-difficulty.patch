@@ -1,0 +1,211 @@
+--- a/relax/agentic/rollout.py
++++ b/relax/agentic/rollout.py
+@@ -1555,6 +1555,9 @@
+                     f"reward={sample.reward}"
+                 )
+                 do_print = False
++            if group and "r19_difficulty" in group[0].metadata and "eval_dataset" not in group[0].metadata:
++                from harness_rl.r19_rollout import persist_group
++                persist_group(group)
+             completed_samples.extend(group)
+             pbar.update(len(group))
+         progressed = True
+@@ -1562,13 +1565,13 @@
+
+
+ async def _run_eval_samples(
+-    args, rollout_id: int, dataset_cfg: EvalDatasetConfig, eval_samples: list[Sample]
++    args, rollout_id: int, dataset_cfg: EvalDatasetConfig, eval_samples: list[Sample], *, training: bool = False
+ ) -> list[Sample]:
+     if not eval_samples:
+         return []
+
+     completed_samples: list[Sample] = []
+-    do_print = True
++    do_print = not training
+     eval_sample_count = len(eval_samples)
+     if args.group_rm:
+         eval_prepare_groups: list[list[Sample]] = []
+@@ -1615,11 +1618,14 @@
+     for sample in eval_samples:
+         if not isinstance(sample.metadata, dict):
+             sample.metadata = {}
+-        sample.metadata["eval_dataset"] = dataset_cfg.name
+-        sample.session_id = f"eval_session_{eval_namespace}_{rollout_id}_{sample.index}"
++        if not training:
++            sample.metadata["eval_dataset"] = dataset_cfg.name
++        prefix = "train" if training else "eval"
++        attempt = sample.metadata.get("r19_attempt", 0)
++        sample.session_id = f"{prefix}_{eval_namespace}_{rollout_id}_{sample.index}_{attempt}"
+
+     prepare_domain = PrepareDomain(
+-        scope_id=_eval_scope_id(dataset_name=str(dataset_cfg.name), rollout_id=rollout_id),
++        scope_id="train" if training else _eval_scope_id(dataset_name=str(dataset_cfg.name), rollout_id=rollout_id),
+         data_source=None,
+         pool_target_group_count=eval_prepare_pool_target_group_count,
+     )
+@@ -1642,7 +1648,8 @@
+     )
+
+     try:
+-        await runtime_domain.enter_eval()
++        if not training:
++            await runtime_domain.enter_eval()
+         runtime_domain.ensure_session_runner_pool(total_requests=eval_sample_count)
+         next_eval_group_idx = 0
+         started_group_count = 0
+@@ -1664,6 +1671,19 @@
+
+         async def fill_prepare_pool() -> int:
+             nonlocal next_eval_group_idx
++            if training:
++                from harness_rl.r19_wave import decision
++                active = decision.get()
++                if active is not None and (
++                    active.scheduling_enabled or next_eval_group_idx >= len(eval_prepare_groups)
++                ):
++                    refill = await active.take_refill()
++                    eval_prepare_groups.extend(refill)
++                    pbar.total += sum(len(group) for group in refill)
++                    if active.scheduling_enabled:
++                        eval_prepare_groups[next_eval_group_idx:] = active.order_pending(
++                            eval_prepare_groups[next_eval_group_idx:]
++                        )
+             if next_eval_group_idx >= len(eval_prepare_groups):
+                 return 0
+             snapshot = prepare_domain.accounting_snapshot()
+@@ -1684,6 +1704,12 @@
+                     )
+             next_eval_group_idx += len(selected_groups)
+             await prepare_domain.accept_prepare(selected_groups)
++            if training:
++                logger.info(
++                    "R19 prepare admitted rollout=%d groups=%d capacity=%d queued=%d",
++                    rollout_id, len(selected_groups), prepare_capacity,
++                    len(eval_prepare_groups) - next_eval_group_idx,
++                )
+             return len(selected_groups)
+
+         await fill_prepare_pool()
+@@ -1698,6 +1724,11 @@
+                         await refresh_eval_ready_groups(wait_for_progress=True)
+                 elif prepare_domain.has_warming_groups():
+                     await refresh_eval_ready_groups(wait_for_progress=False)
++                if training:
++                    from harness_rl.r19_wave import decision
++                    active = decision.get()
++                    if active is not None and active.scheduling_enabled:
++                        prepare_domain.prioritize_ready_groups(active.order_pending)
+                 batch_input = await prepare_domain.lease_ready_groups(
+                     quota_group_count=runtime_capacity,
+                     rollout_id=rollout_id,
+@@ -1790,7 +1821,8 @@
+         pbar.close()
+         await reward_domain.shutdown()
+         await prepare_domain.shutdown()
+-        await runtime_domain.exit_eval()
++        if not training:
++            await runtime_domain.exit_eval()
+         await runtime_domain.shutdown()
+
+     completed_samples.sort(key=lambda sample: sample.index)
+--- a/relax/utils/arguments.py
++++ b/relax/utils/arguments.py
+@@ -2856,8 +2856,16 @@
+ def _validate_agentic_rollout_args(args) -> None:
+     if not args.use_agentic_rollout:
+         return
+-    args.rollout_function_path = "relax.agentic.rollout.generate_rollout"
+-    args.eval_function_path = "relax.agentic.rollout.generate_rollout"
++    import os
++    if os.environ.get("HARNESS_R19_DIFFICULTY") == "1":
++        args.rollout_function_path = "harness_rl.r19_rollout.generate_rollout"
++        args.eval_function_path = "harness_rl.r19_rollout.generate_rollout"
++        args.data_source_path = "harness_rl.r19_source.DifficultyDataSource"
++        from harness_rl.r19_rollout import validate_engine
++        validate_engine(args)
++    else:
++        args.rollout_function_path = "relax.agentic.rollout.generate_rollout"
++        args.eval_function_path = "relax.agentic.rollout.generate_rollout"
+     args.apply_chat_template = False
+     if not isinstance(args.agent_command, str) or not args.agent_command.strip():
+         raise ValueError("--agent-command is required when --use-agentic-rollout is set.")
+--- a/relax/distributed/ray/rollout.py
++++ b/relax/distributed/ray/rollout.py
+@@ -1018,7 +1018,7 @@
+
+     async def generate(self, rollout_id):
+         async with self._agentic_startup_lock:
+-            if self.args.use_agentic_rollout and not self._agentic_pipeline_initialized:
++            if self.args.use_agentic_rollout and not self._agentic_pipeline_initialized and os.environ.get("HARNESS_R19_DIFFICULTY") != "1":
+                 from relax.agentic.rollout import init_agentic_resident_pipeline
+
+                 init_agentic_resident_pipeline(self.args, self.data_source, self.data_system_client)
+--- a/relax/backends/megatron/actor.py
++++ b/relax/backends/megatron/actor.py
+@@ -1611,8 +1611,21 @@
+
+         save(rollout_id, self.model, self.optimizer, self.opt_param_scheduler)
+
+-        if force_sync and self.args.async_save:
++        if (force_sync or os.environ.get("HARNESS_R19_DIFFICULTY") == "1") and self.args.async_save:
+             maybe_finalize_async_save(blocking=True)
++
++        if os.environ.get("HARNESS_R19_DIFFICULTY") == "1" and self.role == "actor":
++            from harness_rl.r19_recovery import publish_checkpoint
++            error = [None]
++            dist.barrier(group=get_gloo_group())
++            if dist.get_rank() == 0:
++                try:
++                    publish_checkpoint(self.args, rollout_id)
++                except Exception as exc:
++                    error[0] = f"{type(exc).__name__}: {exc}"
++            dist.broadcast_object_list(error, src=0, group=get_gloo_group())
++            if error[0] is not None:
++                raise RuntimeError("R19 checkpoint publication failed: " + error[0])
+
+         if self.args.save_hf is not None and self.role == "actor":
+             from relax.backends.megatron.model import save_hf_model
+--- a/relax/agentic/pipeline/prepare.py
++++ b/relax/agentic/pipeline/prepare.py
+@@ -6,7 +6,7 @@
+ import time
+ from collections import deque
+ from dataclasses import dataclass, field
+-from typing import Any
++from typing import Any, Callable
+
+ from relax.agentic import format_agentic_event
+ from relax.utils.logging_utils import get_logger
+@@ -348,6 +348,31 @@
+             self._log_pool_state("warming_to_ready", promoted_groups=ready_count)
+         return ready_count
+
++    def prioritize_ready_groups(
++        self,
++        order_groups: Callable[[list[list[Sample]]], list[list[Sample]]],
++    ) -> None:
++        """Reorder an exact ready permutation without transferring resource ownership."""
++        if not self.ready_group_ids:
++            return
++        groups = []
++        by_identity = {}
++        for group_id in self.ready_group_ids:
++            state = self.prepare_groups_by_id.get(group_id)
++            if state is None or state.status != "ready":
++                raise RuntimeError("Cannot prioritize inconsistent ready groups")
++            groups.append(state.sample_group)
++            by_identity[id(state.sample_group)] = group_id
++        ordered = order_groups(groups)
++        identities = [id(group) for group in ordered]
++        if (
++            len(by_identity) != len(groups)
++            or len(identities) != len(groups)
++            or set(identities) != set(by_identity)
++        ):
++            raise ValueError("Ready priority must preserve every group exactly once")
++        self.ready_group_ids = deque(by_identity[key] for key in identities)
++
+     async def lease_ready_groups(
+         self,
+         *,

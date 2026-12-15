@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "counselor-agent-harness-rl"
+version = "0.0.15"
+description = "Native counseling RL harness with offline verification and explicit backend contracts"
+requires-python = ">=3.10"
+dependencies = ["jinja2>=3.1.6,<4", "jsonschema>=4.25,<5", "python-dotenv>=1.1,<2"]
+
+[project.optional-dependencies]
+service = ["fastapi>=0.119,<0.120", "httpx>=0.28,<0.29", "uvicorn>=0.38,<0.39"]
+providers = ["openai>=2.6,<3", "httpx>=0.28,<0.29", "transformers>=4.57,<5"]
+annotation = ["requests>=2.32.5,<3", "pyyaml>=6,<7", "openai>=2.6,<3"]
+dev = ["pytest==8.4.2", "ruff==0.14.2", "mypy==1.18.2", "cloudpickle==3.1.2", "psutil==7.1.2", "pre-commit==4.3.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["harness_rl"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"patches/relax/r19-difficulty.patch" = "patches/relax/r19-difficulty.patch"
+"patches/relax/r19-difficulty.json" = "patches/relax/r19-difficulty.json"
+"rubrics" = "rubrics"
+"prompts" = "prompts"
+"artifacts/atomic_id2desc.json" = "artifacts/atomic_id2desc.json"
+"artifacts/atomic_skill_map.json" = "artifacts/atomic_skill_map.json"
+
+[tool.ruff]
+required-version = "==0.14.2"
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.format]
+# Exception: harness_rl/patient_sim/v2_tuned is a byte-identical copy of the
+# workspace user/patient_env/v2_tuned; its per-file SHA-256 is pinned by
+# tests/test_patient_v2_tuned.py and checked by the workspace relax_patient adapter, so
+# reformatting would break the identity. Lint still applies. Review when the engine is
+# maintained here instead of copied.
+exclude = ["harness_rl/patient_sim/v2_tuned/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "external_assets: requires documented research corpora or neighboring repositories",
+    "engine: requires the pinned Relax and GPU framework environment",
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+follow_imports = "silent"
+files = ["harness_rl/settings.py", "harness_rl/util/atomic_io.py", "harness_rl/schema/json_reply.py", "harness_rl/r19_ledger.py"]

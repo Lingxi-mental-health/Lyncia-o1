@@ -1,0 +1,16 @@
+{
+  "schema_version": "counselor.preference-seeds/v1",
+  "train": "${SFT_TRAIN_JSONL}",
+  "eval": "${SFT_EVAL_JSONL}",
+  "train_sha256": "176c2eaf23a02680c7527f73c6fef4477b1e2d9609fc1644abde211d57f6153a",
+  "eval_sha256": "736ce5eb93b9e7dc62bdadddbdc702a28ff7a1b4971456adae604798ebc26857",
+  "expected_eval_cases": 34,
+  "counts": {
+    "bt": 10,
+    "cbt": 10,
+    "het": 10,
+    "pdt": 10,
+    "pmt": 10
+  },
+  "seed": 20261026
+}

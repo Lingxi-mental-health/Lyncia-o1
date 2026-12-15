@@ -1,0 +1,66 @@
+{
+  "schema_version": "counselor.recipe/v1",
+  "name": "dual-agent-omni_patient",
+  "description": "Synthetic example; configure both model endpoints and native runtime before live execution.",
+  "stage": "synthesis",
+  "mode": "live",
+  "bindings": {
+    "counselor": "openai_model",
+    "patient": "omni_patient",
+    "pipeline": "dual_agent",
+    "dialogue_harness": "dual_agent"
+  },
+  "inputs": [
+    {
+      "artifact_id": "omni_patient-seed",
+      "uri": "data_pipeline/recipes/examples/omni_patient.seed.json",
+      "sha256": "283f32801c6133df2fc0588b7e1ebaddaf118fe596e66f489412bf627eddf22a",
+      "schema_version": "counselor.patient-seed/v1",
+      "producer_run_id": "synthetic-example",
+      "visibility": "restricted"
+    }
+  ],
+  "config": {
+    "seed": 7,
+    "timeout_s": 7200,
+    "modalities": [
+      "text"
+    ],
+    "dialogue": {
+      "first_speaker": "client",
+      "max_counselor_turns": 20,
+      "max_sessions": 1,
+      "timeout_s": 600,
+      "purpose": "synthesis",
+      "crisis_policy": "record"
+    },
+    "case": {
+      "case_id": "synthetic-work-stress",
+      "course_id": "synthetic-course",
+      "group_id": "synthetic-visitor",
+      "profile_ref": "omni_patient:synthetic-example",
+      "profile_as_of": "before-session-0"
+    },
+    "state_refs": {
+      "patient": "data_pipeline/recipes/examples/omni_patient.seed.json",
+      "counselor": "openai-model:synthetic-counselor"
+    }
+  },
+  "overrides": {
+    "omni_patient": {
+      "model": "REPLACE-patient-model",
+      "base_url": "http://127.0.0.1:8001/v1",
+      "seed_sha256": "283f32801c6133df2fc0588b7e1ebaddaf118fe596e66f489412bf627eddf22a"
+    },
+    "openai_model": {
+      "model": "REPLACE-counselor-model",
+      "base_url": "http://127.0.0.1:8002/v1",
+      "api_key": {
+        "env": "COUNSELOR_API_KEY"
+      },
+      "system_prompt": "你是一名心理咨询师。以自然、简短的中文与来访者交流，每次只提出一个问题。自然结束会谈时在最后加上 </end>。"
+    }
+  },
+  "catalog": "registry/catalog.json",
+  "runtime_map": "exp/runtime-map.local.json"
+}

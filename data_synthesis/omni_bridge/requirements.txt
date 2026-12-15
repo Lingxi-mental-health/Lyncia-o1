@@ -1,0 +1,8 @@
+# omnieval_bridge 自身只需 omnieval 的轻依赖（评测在本进程内跑）。
+# 合成步骤走 subprocess 到 cbt_agent_demo 自己的环境，其依赖不在此列。
+openai>=1.0.0
+tenacity>=8.0.0
+pyyaml>=6.0
+aiolimiter>=1.1.0   # 仅 OpenRouter 限速(rps)时需要
+imageio-ffmpeg>=0.5 # prepare_audio 的 ffmpeg 兜底：系统没装 ffmpeg 时用其静态二进制，
+                    # 保证音频 judge 送评前一定压到 16kHz/32kbps mp3（否则 30MB WAV 直发会网关超时）

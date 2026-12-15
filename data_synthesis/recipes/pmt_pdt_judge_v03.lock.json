@@ -1,0 +1,6 @@
+{
+  "version": "pmt-pdt-turn-preference/v0.3",
+  "prompt_sha256": "a66c12607347742e2c4884833b050807c575b8be1e4f5503aa728c7b375b37fd",
+  "policy": "Frozen once at user request. Do not revise prompts or schemas in response to replay/model results. No automatic lock regeneration.",
+  "contract_sha256": "5ec62b60be5170e7c786502a5b4f10fc7e47bfae81cfa5e8a115104da65ff06b"
+}

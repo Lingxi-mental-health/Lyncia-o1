@@ -1,0 +1,19 @@
+{
+  "native_root": "/absolute/scoring-dependencies/harness-r18",
+  "native_python": "/absolute/native-env/bin/python",
+  "expected_model": "deepseek-v4.1-flash",
+  "limits": {
+    "max_requests": 3,
+    "max_reserved_tokens": 100000,
+    "timeout_s": 60
+  },
+  "datasets": [{
+    "audit": "/absolute/current-inventory",
+    "targets": ["exact-sample-id-from-targets.jsonl"],
+    "sessions": [{
+      "session_key": "exact-session-key-from-sessions.jsonl",
+      "stage": "C4",
+      "rubric_ids": ["v6_ctrs_understanding"]
+    }]
+  }]
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "counselor.recipe/v1",
+  "name": "relax-gspo-qwen35-9b",
+  "description": "Relax GSPO training of the Qwen3.5-9B policy through the unmodified native launcher. Requires the designated Relax snapshot (relax_engine), the cluster runtime map, native course states under trainer/rl-relax/artifacts and a Ray dashboard; Role settings live in the component overrides (the frozen configuration the launch realizes). L3 evidence must come from a real run, never from this file.",
+  "stage": "training",
+  "mode": "live",
+  "bindings": {
+    "policy_model": "relax_policy",
+    "patient": "relax_patient",
+    "trainer": "relax_train",
+    "engine": "relax_engine",
+    "training_harness": "relax_harness",
+    "reward": "relax_reward"
+  },
+  "inputs": [],
+  "config": {
+    "backend": "relax",
+    "seed": 7,
+    "timeout_s": 900,
+    "launcher": "scripts/run_gspo_qwen35_9B.sh",
+    "launcher_prompt_data": "artifacts/prompts_rft.jsonl",
+    "exp_root": "trainer/rl-relax/exp/workspace-runs",
+    "dashboard": "http://127.0.0.1:8265",
+    "launch_timeout_s": 900,
+    "query_timeout_s": 30,
+    "environment": {
+      "NUM_ROLLOUT": "50",
+      "WANDB_API_KEY": {
+        "env": "WANDB_API_KEY"
+      }
+    },
+    "tasks": {
+      "state_root": "trainer/rl-relax/artifacts",
+      "seed": "dataset-v1",
+      "validation": 0.1,
+      "test": 0.1,
+      "states": {
+        "REPLACE-case/REPLACE-course/0": {
+          "state_ref": "course_states/annotations/REPLACE.json",
+          "state_as_of": -1
+        }
+      }
+    },
+    "acknowledged_gaps": [],
+    "export": {
+      "command": "relax_lora_to_peft",
+      "destination": "REPLACE-export-dir",
+      "base_model": "/workspace/models/Qwen3.5-9B"
+    }
+  },
+  "overrides": {
+    "relax_policy": {
+      "hf_checkpoint": "/workspace/models/Qwen3.5-9B",
+      "load": "REPLACE-sft-checkpoint-dir"
+    },
+    "relax_patient": {
+      "backend": "local",
+      "endpoints": [
+        "http://127.0.0.1:30001/v1"
+      ],
+      "max_turns": 6
+    },
+    "relax_reward": {
+      "reward_mode": "r16_v5",
+      "rubrics": "v6"
+    },
+    "relax_harness": {
+      "emotion_set": "v2"
+    }
+  },
+  "catalog": "registry/catalog.json",
+  "runtime_map": "exp/runtime-map.local.json"
+}

@@ -1,0 +1,15 @@
+{
+  "dataset_id": "candidate-sft",
+  "input": "/absolute/source/sft_candidates.jsonl",
+  "source_root": "/absolute/source",
+  "native_root": "/absolute/scoring-dependencies/harness-r18",
+  "native_python": "/absolute/native-env/bin/python",
+  "timeout_s": 240,
+  "training_version": "candidate-run-or-checkpoint-id",
+  "scoring": {
+    "profile": "r18-v3-rubrics-v6.1.2",
+    "stages": ["C4", "C5"],
+    "expected_reward_version": "r18-v3-length-review",
+    "expected_rubric_version": "rubrics-v6.1.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tokenizer_root": "${TOKENIZER_ROOT}",
+  "tokenizer_files": {
+    "tokenizer_config.json": "af0826671099c46a55c5bdd652aa73e590cb33a3b929fe543de18786a2cde384",
+    "tokenizer.json": "a7d41145c408f3062e824f965be1c29854cd809e111cdf8170aa8b0bcd5d1fab"
+  },
+  "chat_template": "${CHAT_TEMPLATE}",
+  "chat_template_sha256": "0ab641c8a72a80e32d2b4fa21ec90cf80568bdaca1fad49d8a7e4b69d976a68f",
+  "assistant_prefill": "<think>\n",
+  "context_window": 32768,
+  "max_new_tokens": 4096,
+  "psycheval_root": "${PSYCHEVAL_ROOT}",
+  "s299_checkpoint": "${SFT_CHECKPOINT}",
+  "gpt_model": "openai/gpt-5.5",
+  "judge_model": "google/gemini-3-flash-preview",
+  "temperature": 0.7
+}
