@@ -235,3 +235,61 @@ def test_reward_and_dr_tulu_boundary(monkeypatch):
     assert result.valid
     assert result.rewards == pytest.approx((0.1, 0.55, 1, 0.1, 0.55, 1, 0.1, -1))
     assert not aggregate_group(items, {"Q1": 1.0}, group[:7], expected_version="v").valid
+
+
+def test_retired_recipe_rejected(tmp_path):
+    cfg = train.load_config()
+    cfg["experiment"] = "r19_pilot"
+    with pytest.raises(ValueError, match="retired"):
+        train.load_config(write(tmp_path / "legacy.json", cfg))
+
+
+@pytest.mark.parametrize(
+    "flag", ["PILOT_FINAL_EVAL", "HARNESS_R19_TRIAL_MANIFEST", "R19_TRIAL_PHASE"]
+)
+def test_retired_flags_cannot_start_training(flag):
+    result = subprocess.run(
+        ["bash", str(ROOT / "scripts/run_gspo_qwen3omni_30B_A3B.sh")],
+        env={"PATH": os.environ["PATH"], "COUNSELOR_LAUNCH_PROBE": "1", flag: "1"},
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode == 2 and "retired" in result.stderr
+
+
+def test_two_step_acceptance_resume(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from harness_rl import r19_acceptance as acceptance
+    from harness_rl.r19_curriculum import digest
+    from harness_rl.r19_recovery import journal, publish_checkpoint
+
+    cfg = acceptance.acceptance_config()
+    assert cfg["sft_iteration"] == 335
+    cfg["deployment"]["output_root"] = str(tmp_path)
+    write(tmp_path / "recipe.json", cfg)
+    monkeypatch.setattr(acceptance, "acceptance_config", lambda stage: cfg)
+    first = acceptance.phase_environment(1)
+    assert first["NUM_ROLLOUT"] == "1"
+    assert first["LOAD_CKPT"] == cfg["deployment"]["sft_checkpoint"]
+    monkeypatch.setenv("HARNESS_R19_JOURNAL", first["HARNESS_R19_JOURNAL"])
+    store = journal()
+    store.write(
+        "run_manifest.json", dict(stage="C1", difficulty=cfg["difficulty"], config_hash=digest(cfg))
+    )
+    store.write("updates/0/batch.json", {"update": 0})
+    save = tmp_path / "C1/checkpoints"
+    shard = write(save / "iter_0000000/shard.json", {"step": 0})
+    (save / "latest_checkpointed_iteration.txt").write_text("0")
+    publish_checkpoint(SimpleNamespace(save=str(save)), 0)
+    second = acceptance.phase_environment(2)
+    assert second["LOAD_CKPT"] == str(save)
+    assert second["R16_RESUME_FULL_STATE"] == second["R16_START_ROLLOUT_ID"] == "1"
+    assert second["NUM_ROLLOUT"] == "2"
+    for env in (first, second):
+        assert env["SAVE_INTERVAL"] == env["EVAL_INTERVAL"] == "1"
+    with pytest.raises(ValueError, match="exactly two"):
+        acceptance.phase_environment(3)
+    shard.write_text("changed")
+    with pytest.raises(ValueError, match="identity mismatch"):
+        acceptance.phase_environment(2)

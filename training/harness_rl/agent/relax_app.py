@@ -490,17 +490,6 @@ def _set_validation_protocol(metadata: dict[str, Any], mode: str) -> None:
         raise ValueError("unexpected fixed validation protocol")
     # Agent commands run in per-episode processes. All ordinary checkpoints
     # use C1 prompts and turn limits; the C6 cohort requires frozen history.
-    if metadata.get("r19_c5_recovery"):
-        from harness_rl.r19_train import C6_PILOT_OUTPUT
-
-        root = Path(C6_PILOT_OUTPUT)
-        if os.environ.get("HARNESS_EPISODE_DIR") != str(root / "C6/episodes"):
-            raise ValueError("unexpected C5 recovery output")
-        os.environ.update(
-            HARNESS_CURRICULUM="C5",
-            HARNESS_EPISODE_DIR=str(root / "C5-revalidation/episodes"),
-            HARNESS_R19_LEDGER=str(root / "C5-revalidation/restricted-judge"),
-        )
     if os.environ["HARNESS_CURRICULUM"] != "C6":
         os.environ.update(HARNESS_CURRICULUM="C1", HARNESS_READABILITY_WEIGHT="0")
 

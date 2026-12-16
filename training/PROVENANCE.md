@@ -14,10 +14,10 @@ C6-S199 is the last zero-based update. DR Tulu starts at C6 index 100.
   uses deterministic prioritization. Exact engine parity with that job remains unconfirmed.
 - The standalone training path validates user-supplied data, deployment and checkpoints.
   The archived recipe retains its data hashes and original launch gate.
-  Historical pilot and recovery helpers support legacy configurations only.
+  The retired 90-update pilot recipes and their cross-run recovery exceptions were removed.
 - Release fingerprints cover the changed launch, scoring transport, engine and local input code.
   The original training implementation hash started with `0d1687dbc629b73d`.
-  The current full digest is in `patient_reward.implementation_sha256` in each recipe.
+  The current full digest is in `patient_reward.implementation_sha256` in `recipes/r19.json`.
   Changing this digest alone does not establish behavioral equivalence.
 - The v5 crisis prompt was moved without changing its contents. The v6 metric index
   keeps only item identifiers and scale membership. Historical evaluation source

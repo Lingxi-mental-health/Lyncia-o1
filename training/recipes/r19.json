@@ -3,7 +3,7 @@
   "sft_iteration": 335,
   "patient_reward": {
     "version": "r19-online-v9-scoring-throughput",
-    "implementation_sha256": "3adca42ff3a68563eae38faf97044cf172a8c7bdfb4c64e2e52c140e71773b31"
+    "implementation_sha256": "992ddc52f8cde28418ddea9b0dff45b11844cb16cc5cd317e83e0158975d97eb"
   },
   "admission": {
     "policy": "r19-common-na-v4-coverage90",

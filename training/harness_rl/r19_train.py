@@ -17,7 +17,6 @@ from harness_rl.reward.r19_admission import policy_config
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "recipes/r19.json"
-PILOT_UPDATES = dict(C1=25, C2=25, C3=10, C4=10, C5=10, C6=10)
 DEPLOYMENT_KEYS = (
     "sft_checkpoint",
     "train_data",
@@ -38,21 +37,15 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     if config.get("experiment") == "r19_local":
         if "launch_allowed" in config or "acceptance_receipt" in config:
             raise ValueError("local deployments cannot reuse formal acceptance fields")
-    pilot = config.get("experiment") == "r19_pilot"
-    if pilot and config != pilot_config(
-        load_config(),
-        c3_handoff=config["deployment"]["output_root"] == C3_PILOT_OUTPUT,
-        c5_handoff=config["deployment"]["output_root"] == C5_PILOT_OUTPUT,
-        c6_handoff=config["deployment"]["output_root"] == C6_PILOT_OUTPUT,
-    ):
-        raise ValueError("R19 pilot differs from the bounded stage recipe")
-    updates = PILOT_UPDATES if pilot else UPDATES
+    if config.get("experiment") == "r19_pilot":
+        raise ValueError("retired R19 pilot recipe")
+    updates = UPDATES
     if config.get("experiment") == "r19_c6_drtulu_s299":
         updates = dict(UPDATES, C6=300)
     if (
-        config["version"] != ("r19-train/10" if pilot else "r19-train/11")
+        config["version"] != "r19-train/11"
         or type(config.get("sft_iteration")) is not int
-        or config["sft_iteration"] != (271 if pilot else 335)
+        or config["sft_iteration"] != 335
         or config["updates"] != updates
     ):
         raise ValueError("R19 curriculum/config version mismatch")
@@ -106,60 +99,6 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     return cast(dict[str, Any], config)
 
 
-C3_PILOT_OUTPUT = "/workspace/artifacts/r19_pilot_c3_10step_scoped"
-
-
-C5_PILOT_OUTPUT = "/workspace/artifacts/r19_crisis_drtulu_c5c6_20261119_scoring_v2"
-
-
-C6_PILOT_OUTPUT = "/workspace/artifacts/r19_pilot_c6_rejected_transport"
-
-
-def pilot_config(
-    base: Mapping[str, Any],
-    *,
-    c3_handoff: bool = False,
-    c5_handoff: bool = False,
-    c6_handoff: bool = False,
-) -> dict[str, Any]:
-    """Derive only the authorized six-stage pilot from the frozen formal recipe."""
-    output = Path(base["deployment"]["output_root"]).with_name("r19_pilot_quota_refill")
-    deployment = {
-        **base["deployment"],
-        "output_root": str(output),
-        "engine_root": "/workspace/Lyncia-o1/training/.runtime/Relax",
-        "sft_checkpoint": (
-            "/workspace/Lyncia-o1/training/"
-            "exp/2026-09-13_sft-qwen3omni-30b-r16-crisis-16k/checkpoints"
-        ),
-    }
-    if c3_handoff or c5_handoff or c6_handoff:
-        deployment.update(
-            output_root=C6_PILOT_OUTPUT
-            if c6_handoff
-            else C5_PILOT_OUTPUT
-            if c5_handoff
-            else C3_PILOT_OUTPUT,
-            engine_root="/workspace/Lyncia-o1/training/.runtime/Relax",
-        )
-    return {
-        **{k: v for k, v in base.items() if k not in ("adaptive_refill_stages", "refill_policy")},
-        **({"adaptive_refill_stages": ["C5", "C6"]} if c5_handoff or c6_handoff else {}),
-        **(
-            {"refill_policy": {"version": "smooth-binomial-v1", "window": 3, "confidence": 0.9}}
-            if c5_handoff
-            else {}
-        ),
-        "experiment": "r19_pilot",
-        "version": "r19-train/10",
-        "sft_iteration": 271,
-        "updates": dict(PILOT_UPDATES),
-        "deployment": deployment,
-        "launch_allowed": False,
-        "acceptance_receipt": None,
-    }
-
-
 def patient_environment(config: Mapping[str, Any]) -> dict[str, str]:
     """External provider identity is part of the frozen recipe, never an ambient override."""
     patient = config.get("patient", {})
@@ -210,18 +149,11 @@ def stage_environment(
     profile_path = ROOT / config["profile"]
     profile = load_profile(profile_path)
     p = config["parameters"]
-    final_interval = (
-        config["updates"][stage]
-        if config.get("experiment") == "r19_pilot" or stage == "C1"
-        else None
-    )
-    formal = config.get("experiment") != "r19_pilot"
+    final_interval = config["updates"][stage] if stage == "C1" else None
     initial_cap = formal_turn_cap(stage, resume_update + 1 if resume_update is not None else 0)
-    if not formal and stage == "C5":
-        initial_cap = 45
     env = dict(
         HARNESS_R19="1",
-        HARNESS_R19_DR_TULU=("after-100" if formal else "1") if stage == "C6" else "0",
+        HARNESS_R19_DR_TULU="after-100" if stage == "C6" else "0",
         HARNESS_CRISIS_API_URL=config.get("crisis_api_url", "http://127.0.0.1:3244/predict"),
         HARNESS_CRISIS_API_TIMEOUT="180",
         HARNESS_CRISIS_API_MAX_INFLIGHT="32",
@@ -242,7 +174,7 @@ def stage_environment(
         HARNESS_CURRICULUM=stage,
         HARNESS_COURSE_SESSIONS="1",
         HARNESS_MAX_TURNS=str(initial_cap),
-        HARNESS_R19_FORMAL_TURNS="1" if formal else "0",
+        HARNESS_R19_FORMAL_TURNS="1",
         HARNESS_READABILITY_WEIGHT="0" if stage == "C1" else "1",
         HARNESS_R16_EARLY_EMPATHY="0",
         HARNESS_R16_EARLY_RISK="1",
@@ -380,15 +312,7 @@ def check_launch(config: Mapping[str, Any], env: Mapping[str, str]) -> None:
     if config.get("experiment") == "r19_local":
         check_deployment(config, env)
         return
-    if config.get("experiment") == "r19_pilot":
-        if config != pilot_config(
-            load_config(),
-            c3_handoff=config["deployment"]["output_root"] == C3_PILOT_OUTPUT,
-            c5_handoff=config["deployment"]["output_root"] == C5_PILOT_OUTPUT,
-            c6_handoff=config["deployment"]["output_root"] == C6_PILOT_OUTPUT,
-        ):
-            raise ValueError("R19 pilot configuration drift")
-    elif config.get("experiment") == "r19_c6_drtulu_s299" and int(
+    if config.get("experiment") == "r19_c6_drtulu_s299" and int(
         env["HARNESS_R19_RESUME_UPDATE"]
     ) in (199, 200, 224, 225):
         from harness_rl.r19_c6_ablation import FRESH_OUTPUT, RECOVERY_OUTPUT, RESTART_OUTPUT, recipe

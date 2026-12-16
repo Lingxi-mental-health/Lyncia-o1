@@ -6,7 +6,6 @@ import asyncio
 import io
 import logging
 import os
-from dataclasses import replace
 from pathlib import Path
 from importlib import import_module
 import uuid
@@ -498,19 +497,6 @@ def generate_rollout(
         return asyncio.run(_evaluate(args, rollout_id))
     store = journal()
     with store.lock():
-        from harness_rl.r19_train import C6_PILOT_OUTPUT
-
-        if rollout_id == 0 and store.root == Path(C6_PILOT_OUTPUT) / "C6/restricted-curriculum":
-            receipt = "handoff/c5-fixed-eval.json"
-            if not store.exists(receipt):
-                result = asyncio.run(_evaluate(args, 9, predecessor=True))
-                metrics = result.metrics
-                prefix = "eval/c5_recovery_ordinary_fixed_protocol"
-                if metrics[prefix + "/planned"] != 261 or metrics[prefix + "/valid"] <= 0:
-                    raise ValueError("incomplete C5 checkpoint re-evaluation")
-                from harness_rl.r19_recovery import PILOT_C5_RECEIPT
-
-                store.write(receipt, {"source_checkpoint": PILOT_C5_RECEIPT, "metrics": metrics})
         batch_name = f"updates/{rollout_id}/batch.json"
         from harness_rl.r19_handoff125 import child_journal
 
@@ -545,24 +531,18 @@ def fixed_eval_levels(samples: list[Any], config: dict[str, Any]) -> dict[str, s
     return dict(zip(ordered, slots))
 
 
-async def _evaluate(args: Any, update: int, *, predecessor: bool = False) -> Any:
+async def _evaluate(args: Any, update: int) -> Any:
     native = import_module("relax.agentic.rollout")
     _build_eval_samples, _run_eval_samples = native._build_eval_samples, native._run_eval_samples
     RolloutFnEvalOutput = import_module("relax.engine.rollout.base_types").RolloutFnEvalOutput
 
-    from harness_rl.r19_train import load_config
-
-    from harness_rl.r19_train import DEFAULT_CONFIG
+    from harness_rl.r19_train import DEFAULT_CONFIG, load_config
 
     config = load_config(Path(os.environ.get("HARNESS_R19_CONFIG", DEFAULT_CONFIG)))
     cohort = "history" if os.environ.get("HARNESS_CURRICULUM") == "C6" else "ordinary"
-    if predecessor:
-        cohort = "ordinary"
     results = {}
     metrics = {}
     for cfg in args.eval_datasets:
-        if predecessor:
-            cfg = replace(cfg, name="c5_recovery", path=config["deployment"]["eval_data"])
         if cfg.n_samples_per_eval_prompt != 1:
             raise ValueError("fixed validation requires one session per input")
         samples = _build_eval_samples(args, cfg)
@@ -575,8 +555,6 @@ async def _evaluate(args: Any, update: int, *, predecessor: bool = False) -> Any
                 raise ValueError("fixed validation requires case and state identities")
             level = levels[case]
             expected[sample.index] = (case, state, level)
-            if predecessor:
-                sample.metadata["r19_c5_recovery"] = True
             sample.metadata.update(
                 r19_eval=FIXED_EVAL, r19_eval_update=update, r19_difficulty={"difficulty": level}
             )
