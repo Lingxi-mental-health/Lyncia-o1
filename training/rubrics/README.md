@@ -66,4 +66,4 @@ python -m pytest tests/test_rubric_assets.py tests/test_rubrics_v2.py \
 
 ## 当前版本身份（核对于 2026-10-28，main b692b96）
 
-本 main 同时包含 v1–v6 资产与 r16/R18 原生代码。2026-10-02 评审中“v6 仅存在 r17-rubrics-v6 分支”的说明已经过时。`HARNESS_RUBRICS` 仅选择 legacy v1–v4；r16 使用 `HARNESS_REWARD_MODE=r16_v5`，其 v5/v6 正向量表另由 `HARNESS_R16_RUBRICS` 选择，R18 用显式 `HARNESS_R18=1`。目录版本、reward mode、包版本和架构版本是不同身份，不互相推断。
+R19 使用 [v7 评分定义](v7/README.md)。v1 至 v6 保留既有评分器的运行依赖。

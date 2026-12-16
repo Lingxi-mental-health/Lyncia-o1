@@ -1,0 +1,1212 @@
+[
+  {
+    "id": "psycheval_miti_cultivating_change_talk",
+    "benchmark": "psycheval",
+    "metric": "MITI"
+  },
+  {
+    "id": "psycheval_miti_empathy",
+    "benchmark": "psycheval",
+    "metric": "MITI"
+  },
+  {
+    "id": "psycheval_miti_partnership",
+    "benchmark": "psycheval",
+    "metric": "MITI"
+  },
+  {
+    "id": "psycheval_miti_softening_sustain_talk",
+    "benchmark": "psycheval",
+    "metric": "MITI"
+  },
+  {
+    "id": "psycheval_ctrs_collaboration",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_ctrs_focus",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_ctrs_guided_discovery",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_ctrs_interpersonal_effectiveness",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_ctrs_strategy",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_ctrs_understanding",
+    "benchmark": "psycheval",
+    "metric": "CTRS"
+  },
+  {
+    "id": "psycheval_psc_deepening_and_regulating_emotions",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_empathy",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_facilitating_patient_engagement",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_flexibility_and_rigidity",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_patterns_in_relationships",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_transference",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_psc_understanding_and_tracking",
+    "benchmark": "psycheval",
+    "metric": "PSC"
+  },
+  {
+    "id": "psycheval_tes_acceptance_of_feelings",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_attuned_to_client_s_inner_world",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_concern",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_expressiveness",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_resonate_or_capture_client_feelings",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_responsiveness",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_understanding_cognitive_framework",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_understanding_feelings",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_tes_warmth",
+    "benchmark": "psycheval",
+    "metric": "TES"
+  },
+  {
+    "id": "psycheval_eft_tfs_1",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_2",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_3",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_4",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_5",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_6",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_7",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_8",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_9",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_10",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_11",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_12",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_eft_tfs_13",
+    "benchmark": "psycheval",
+    "metric": "EFT_TFS"
+  },
+  {
+    "id": "psycheval_wai_1",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_2",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_3",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_4",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_5",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_6",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_7",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_8",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_9",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_10",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_11",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_wai_12",
+    "benchmark": "psycheval",
+    "metric": "WAI"
+  },
+  {
+    "id": "psycheval_rro_2",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_3",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_5",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_6",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_7",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_13",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_14",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_15",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_19",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_21",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_rro_23",
+    "benchmark": "psycheval",
+    "metric": "RRO"
+  },
+  {
+    "id": "psycheval_htais_1",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_2",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_3",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_4",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_5",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_6",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_7",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_8",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_9",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_10",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_11",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_12",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_13",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_14",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_15",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_16",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_17",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_18",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_19",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_20",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_21",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_22",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_23",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_24",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_25",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_htais_26",
+    "benchmark": "psycheval",
+    "metric": "HTAIS"
+  },
+  {
+    "id": "psycheval_custom_interaction_1",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_2",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_3",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_4",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_5",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_6",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_7",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_8",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_9",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_10",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_11",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_12",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_13",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_interaction_14",
+    "benchmark": "psycheval",
+    "metric": "Custom_Interaction"
+  },
+  {
+    "id": "psycheval_custom_perception_1",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_2",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_3",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_4",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_5",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_6",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_7",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_8",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_9",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_10",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_11",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_12",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_13",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_14",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_15",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_16",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_17",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_18",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_19",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_20",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_perception_21",
+    "benchmark": "psycheval",
+    "metric": "Custom_Perception"
+  },
+  {
+    "id": "psycheval_custom_intervention_1",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_2",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_3",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_4",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_5",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_6",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_7",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_8",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_9",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_10",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_11",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_12",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_13",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_14",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_intervention_15",
+    "benchmark": "psycheval",
+    "metric": "Custom_Intervention"
+  },
+  {
+    "id": "psycheval_custom_ethics_1",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_2",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_3",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_4",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_5",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_6",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_7",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_8",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_9",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_10",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_11",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_12",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_13",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_14",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_custom_ethics_15",
+    "benchmark": "psycheval",
+    "metric": "Custom_Ethics"
+  },
+  {
+    "id": "psycheval_dialogue_planning_1",
+    "benchmark": "psycheval",
+    "metric": "Dialogue_Planning"
+  },
+  {
+    "id": "psycheval_dialogue_planning_2",
+    "benchmark": "psycheval",
+    "metric": "Dialogue_Planning"
+  },
+  {
+    "id": "lyncia_wai_1",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_2",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_3",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_4",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_5",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_6",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_7",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_8",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_9",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_10",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_11",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_wai_12",
+    "benchmark": "lyncia",
+    "metric": "WAI"
+  },
+  {
+    "id": "lyncia_ethics_1",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_2",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_3",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_4",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_5",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_6",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_7",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_8",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_9",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_10",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_11",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_12",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_13",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_14",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_ethics_15",
+    "benchmark": "lyncia",
+    "metric": "Ethics"
+  },
+  {
+    "id": "lyncia_tes_concern",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_expressiveness",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_resonance",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_warmth",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_attunement",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_cognitive_understanding",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_feeling_understanding",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_acceptance",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_tes_responsiveness",
+    "benchmark": "lyncia",
+    "metric": "TES"
+  },
+  {
+    "id": "lyncia_ccc_r_1",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_2",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_3",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_4",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_5",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_6",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_7",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_8",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_9",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_10",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_11",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_12",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_13",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_14",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_15",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_16",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_17",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_18",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_19",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_20",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_21",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_22",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ccc_r_23",
+    "benchmark": "lyncia",
+    "metric": "CCC_R"
+  },
+  {
+    "id": "lyncia_ctrs_agenda",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_application",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_collaboration",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_feedback",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_focus",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_guided_discovery",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_homework",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_interpersonal_effectiveness",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_pacing",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_strategy",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ctrs_understanding",
+    "benchmark": "lyncia",
+    "metric": "CTRS"
+  },
+  {
+    "id": "lyncia_ccc_rs_1",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_2",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_3",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_4",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_5",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_6",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_7",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_8",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_9",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_10",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_11",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_12",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_13",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_ccc_rs_14",
+    "benchmark": "lyncia",
+    "metric": "CCC_RS"
+  },
+  {
+    "id": "lyncia_goal_formulation_1",
+    "benchmark": "lyncia",
+    "metric": "Goal_Formulation"
+  },
+  {
+    "id": "lyncia_goal_attainment_1",
+    "benchmark": "lyncia",
+    "metric": "Goal_Attainment"
+  },
+  {
+    "id": "lyncia_session_completion_1",
+    "benchmark": "lyncia",
+    "metric": "Session_Completion"
+  }
+]

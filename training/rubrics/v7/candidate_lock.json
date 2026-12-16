@@ -14,7 +14,6 @@
     "harness_rl/reward/r19_replay.py": "227b199195f0beef21eb8eeb98d728020ac5be4222ef8a83105faa518fe4241d",
     "scripts/build_r19_candidate.py": "3901a19a923d7f24bea1dcf9309ba01bbecffe0097f649c5c8ff204aef1dd374",
     "scripts/preflight_r19.py": "50085e451fe2bba235fcc44c067ee9162e4b46f1c1427a2a0a76b3cc7604ab35",
-    "scripts/freeze_r19.py": "1db18acb0fda1370ad516437335c5152367bb5fd021f703219e3848c225c3eaa"
-  },
-  "decisions": "2026-11-03 user: corrected modalities; crisis monitor only; Q readability retained, D diagnostic, no O q^2; external calibration separately approved"
+    "scripts/freeze_r19.py": "b9349095374730ff3ef8d36c56a59cde43c23cf80170def5d9cef963d29895d6"
+  }
 }

@@ -109,6 +109,24 @@ def _config_values(environ=None):
     return values
 
 
+def judge_base_url() -> str:
+    """Read endpoint and credentials from the same trusted worker configuration."""
+    from urllib.parse import urlsplit
+
+    url = _config_values().get("QIANFAN_BASE_URL", "https://qianfan.baidubce.com/v2").rstrip("/")
+    parsed = urlsplit(url)
+    local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    if (
+        not parsed.hostname
+        or parsed.username is not None
+        or parsed.query
+        or parsed.fragment
+        or not (parsed.scheme == "https" or (local and parsed.scheme == "http"))
+    ):
+        raise ValueError("QIANFAN_BASE_URL requires HTTPS or a loopback HTTP endpoint")
+    return url
+
+
 def settings():
     values = _config_values()
 
@@ -146,7 +164,7 @@ def client():
 
     _, key = settings()
     return OpenAI(
-        base_url="https://qianfan.baidubce.com/v2",
+        base_url=judge_base_url(),
         api_key=key,
         max_retries=0,
         timeout=180,

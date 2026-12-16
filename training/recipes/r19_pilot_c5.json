@@ -3,7 +3,7 @@
   "sft_iteration": 271,
   "patient_reward": {
     "version": "r19-online-v9-scoring-throughput",
-    "implementation_sha256": "567a5e4aded09ecfc0a3ba9bbac7b9a267b71b1f3d5117e7ad28d71e414ea134"
+    "implementation_sha256": "3adca42ff3a68563eae38faf97044cf172a8c7bdfb4c64e2e52c140e71773b31"
   },
   "admission": {
     "policy": "r19-common-na-v4-coverage90",
@@ -53,7 +53,7 @@
     "c6_train_data": "/workspace/artifacts/r18-c6-inputs-4ebbc23/train/prompts.jsonl",
     "c6_eval_data": "/workspace/artifacts/r18-c6-inputs-4ebbc23/val/prompts.jsonl",
     "output_root": "/workspace/artifacts/r19_crisis_drtulu_c5c6_20261119_scoring_v2",
-    "engine_root": "/workspace/Lyncia-o1/training/third_party/Relax",
+    "engine_root": "/workspace/Lyncia-o1/training/.runtime/Relax",
     "environment_prefix": "/workspace/relax_env/relax",
     "model_root": "/workspace/models",
     "state_root": "/workspace/Lyncia-o1/training/artifacts",

@@ -221,15 +221,6 @@ wheels = [
 ]
 
 [[package]]
-name = "click"
-version = "8.5.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz", hash = "sha256:ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34", size = 382235 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/50/6c0d534c5f134586a8e1ba4e330569e32f057e33372ae556463212fb4cd3/click-8.5.0-py3-none-any.whl", hash = "sha256:255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360", size = 125251 },
-]
-
-[[package]]
 name = "cloudpickle"
 version = "3.1.2"
 source = { registry = "https://pypi.org/simple" }
@@ -246,64 +237,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335 },
 ]
-
-[[package]]
-name = "counselor-agent-harness-rl"
-version = "0.0.15"
-source = { editable = "." }
-dependencies = [
-    { name = "jinja2" },
-    { name = "jsonschema" },
-    { name = "python-dotenv" },
-]
-
-[package.optional-dependencies]
-annotation = [
-    { name = "openai" },
-    { name = "pyyaml" },
-    { name = "requests" },
-]
-dev = [
-    { name = "cloudpickle" },
-    { name = "mypy" },
-    { name = "pre-commit" },
-    { name = "psutil" },
-    { name = "pytest" },
-    { name = "ruff" },
-]
-providers = [
-    { name = "httpx" },
-    { name = "openai" },
-    { name = "transformers" },
-]
-service = [
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "uvicorn" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cloudpickle", marker = "extra == 'dev'", specifier = "==3.1.2" },
-    { name = "fastapi", marker = "extra == 'service'", specifier = ">=0.119,<0.120" },
-    { name = "httpx", marker = "extra == 'providers'", specifier = ">=0.28,<0.29" },
-    { name = "httpx", marker = "extra == 'service'", specifier = ">=0.28,<0.29" },
-    { name = "jinja2", specifier = ">=3.1.6,<4" },
-    { name = "jsonschema", specifier = ">=4.25,<5" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==1.18.2" },
-    { name = "openai", marker = "extra == 'annotation'", specifier = ">=2.6,<3" },
-    { name = "openai", marker = "extra == 'providers'", specifier = ">=2.6,<3" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = "==4.3.0" },
-    { name = "psutil", marker = "extra == 'dev'", specifier = "==7.1.2" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==8.4.2" },
-    { name = "python-dotenv", specifier = ">=1.1,<2" },
-    { name = "pyyaml", marker = "extra == 'annotation'", specifier = ">=6,<7" },
-    { name = "requests", marker = "extra == 'annotation'", specifier = ">=2.32.5,<3" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.14.2" },
-    { name = "transformers", marker = "extra == 'providers'", specifier = ">=4.57,<5" },
-    { name = "uvicorn", marker = "extra == 'service'", specifier = ">=0.38,<0.39" },
-]
-provides-extras = ["service", "providers", "annotation", "dev"]
 
 [[package]]
 name = "distlib"
@@ -333,20 +266,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371 }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8a/0e/97c33bf5009bdbac74fd2beace167cab3f978feb69cc36f1ef79360d6c4e/exceptiongroup-1.3.1-py3-none-any.whl", hash = "sha256:a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598", size = 16740 },
-]
-
-[[package]]
-name = "fastapi"
-version = "0.119.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pydantic" },
-    { name = "starlette" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a6/f4/152127681182e6413e7a89684c434e19e7414ed7ac0c632999c3c6980640/fastapi-0.119.1.tar.gz", hash = "sha256:a5e3426edce3fe221af4e1992c6d79011b247e3b03cc57999d697fe76cbf8ae0", size = 338616 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/26/e6d959b4ac959fdb3e9c4154656fc160794db6af8e64673d52759456bf07/fastapi-0.119.1-py3-none-any.whl", hash = "sha256:0b8c2a2cce853216e150e9bd4faaed88227f8eb37de21cb200771f491586a27f", size = 108123 },
 ]
 
 [[package]]
@@ -648,6 +567,56 @@ sdist = { url = "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa
 wheels = [
     { url = "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl", hash = "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe", size = 18437 },
 ]
+
+[[package]]
+name = "lyncia-o1-training"
+version = "0.0.15"
+source = { editable = "." }
+dependencies = [
+    { name = "jinja2" },
+    { name = "jsonschema" },
+    { name = "python-dotenv" },
+]
+
+[package.optional-dependencies]
+annotation = [
+    { name = "openai" },
+    { name = "pyyaml" },
+    { name = "requests" },
+]
+dev = [
+    { name = "cloudpickle" },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "psutil" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+providers = [
+    { name = "httpx" },
+    { name = "openai" },
+    { name = "transformers" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cloudpickle", marker = "extra == 'dev'", specifier = "==3.1.2" },
+    { name = "httpx", marker = "extra == 'providers'", specifier = ">=0.28,<0.29" },
+    { name = "jinja2", specifier = ">=3.1.6,<4" },
+    { name = "jsonschema", specifier = ">=4.25,<5" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = "==1.18.2" },
+    { name = "openai", marker = "extra == 'annotation'", specifier = ">=2.6,<3" },
+    { name = "openai", marker = "extra == 'providers'", specifier = ">=2.6,<3" },
+    { name = "pre-commit", marker = "extra == 'dev'", specifier = "==4.3.0" },
+    { name = "psutil", marker = "extra == 'dev'", specifier = "==7.1.2" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = "==8.4.2" },
+    { name = "python-dotenv", specifier = ">=1.1,<2" },
+    { name = "pyyaml", marker = "extra == 'annotation'", specifier = ">=6,<7" },
+    { name = "requests", marker = "extra == 'annotation'", specifier = ">=2.32.5,<3" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = "==0.14.2" },
+    { name = "transformers", marker = "extra == 'providers'", specifier = ">=4.57,<5" },
+]
+provides-extras = ["providers", "annotation", "dev"]
 
 [[package]]
 name = "markupsafe"
@@ -1949,19 +1918,6 @@ wheels = [
 ]
 
 [[package]]
-name = "starlette"
-version = "0.48.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "anyio" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a7/a5/d6f429d43394057b67a6b5bbe6eae2f77a6bf7459d961fdb224bf206eee6/starlette-0.48.0.tar.gz", hash = "sha256:7e8cee469a8ab2352911528110ce9088fdc6a37d9876926e73da7ce4aa4c7a46", size = 2652949 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/be/72/2db2f49247d0a18b4f1bb9a5a39a0162869acf235f3a96418363947b3d46/starlette-0.48.0-py3-none-any.whl", hash = "sha256:0764ca97b097582558ecb498132ed0c7d942f233f365b86ba37770e026510659", size = 73736 },
-]
-
-[[package]]
 name = "tokenizers"
 version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2127,20 +2083,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972 }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717 },
-]
-
-[[package]]
-name = "uvicorn"
-version = "0.38.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "click" },
-    { name = "h11" },
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/ce/f06b84e2697fef4688ca63bdb2fdf113ca0a3be33f94488f2cadb690b0cf/uvicorn-0.38.0.tar.gz", hash = "sha256:fd97093bdd120a2609fc0d3afe931d4d4ad688b6e75f0f929fde1bc36fe0e91d", size = 80605 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ee/d9/d88e73ca598f4f6ff671fb5fde8a32925c2e08a637303a1d12883c7305fa/uvicorn-0.38.0-py3-none-any.whl", hash = "sha256:48c0afd214ceb59340075b4a052ea1ee91c16fbc2a9b1469cca0e54566977b02", size = 68109 },
 ]
 
 [[package]]

@@ -1,11 +1,11 @@
 #!/bin/bash
+set +x
 # GSPO smoke: Qwen3.5-9B policy + agentic counseling episodes (WP4).
 # Based on Relax scripts/training/text/run-qwen3-4B-8xgpu.sh (colocate template,
 # flags verified against relax/utils/arguments.py 2026-07-19) +
 # examples/deepeyes_agentic/* (agentic wiring) + examples/algorithms/README.md (GSPO).
 #
 # Prereqs:
-#   1. Ray head on server-1 (verified running, 10 nodes).
 #   2. Prompt data: python bin/build_prompts.py   -> artifacts/prompts_rft.jsonl
 #   3. offline patient servers running (scripts/launch_patient_server.sh on 4 detached nodes)
 set -e
@@ -19,8 +19,8 @@ fi
 
 now=$(date "+%Y-%m-%d-%H:%M:%S")
 
-RELAX_DIR="${RELAX_DIR:-/workspace/Lyncia-o1/training/third_party/Relax}"
-HARNESS_DIR="${HARNESS_DIR:-/workspace/Lyncia-o1/training}"
+HARNESS_DIR="${HARNESS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+RELAX_DIR="${RELAX_DIR:-$HARNESS_DIR/.runtime/Relax}"
 MODEL_DIR="${MODEL_DIR:-/workspace/models}"
 EXP_HOME=${EXP_HOME:-${HARNESS_DIR}/exp/2026-07-20_gspo-r2-qwen35-9b-sft-base}
 EXP_DIR=${EXP_DIR:-${EXP_HOME}}
@@ -34,13 +34,13 @@ EXAMPLE_ROOT="${EXAMPLE_ROOT:-/workspace/relax_env}"
 RELAX_ENV_PREFIX="${RELAX_ENV_PREFIX:-${EXAMPLE_ROOT}/relax}"
 AGENT_PY="${RELAX_ENV_PREFIX}/bin/python"
 export RELAX="${RELAX_DIR}"
-export MEGATRON="${EXAMPLE_ROOT}/Megatron-LM"
+export MEGATRON="${MEGATRON:-${EXAMPLE_ROOT}/Megatron-LM}"
 export PATH="${RELAX_ENV_PREFIX}/bin:${PATH}"
 export CUDA_HOME="${RELAX_ENV_PREFIX}"
 export PYTHONPATH="${RELAX}:${MEGATRON}:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-_SP="${RELAX_ENV_PREFIX}/lib/python3.12/site-packages"
+_SP=$("${RELAX_ENV_PREFIX}/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 # order matches the proven relax_example_run/run.sh recipe; MUST keep the
 # inherited tail — it holds the container's real libcuda (driver API); the
 # ldconfig default is a stale 510 driver that breaks cudart 12.8 (fix #10)
@@ -49,7 +49,7 @@ export LD_LIBRARY_PATH="${_SP}/torch/lib:${_SP}/nvidia/nccl/lib:${_SP}/nvidia/cu
 export no_proxy="*"
 export NO_PROXY="*"
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY 2>/dev/null || true
-NVLINK_COUNT=$(nvidia-smi topo -m 2>/dev/null | grep -o 'NV[0-9][0-9]*' | wc -l || echo 0)
+NVLINK_COUNT=$(nvidia-smi topo -m 2>/dev/null | grep -c 'NV[0-9]' || true)
 [ "$NVLINK_COUNT" -gt 0 ] && HAS_NVLINK=1 || HAS_NVLINK=0
 
 RAY_SUBMIT_ADDRESS="${RAY_SUBMIT_ADDRESS:-http://127.0.0.1:8265}"
@@ -71,13 +71,6 @@ trap 'rm -f "$LOCK"' EXIT
 if ray job list 2>/dev/null | grep -q 'JobStatus.RUNNING'; then
     echo "ERROR: a Ray job is already RUNNING — stop it first (ray job stop <id>)."; exit 1
 fi
-serve shutdown -y 2>/dev/null || true
-sleep 5
-
-# reserve sglang ports (idempotent); deliberately NOT running kill_for_ray.sh —
-# it kills every python on every node (incl. unrelated background jobs)
-python3 "${RELAX}/scripts/tools/run_on_each_ray_node.py" --timeout 30 \
-  "sysctl -w net.ipv4.ip_local_reserved_ports=15000-20000,30000-32768" 2>/dev/null || true
 
 export RELAX_ENTRYPOINT_MODE=manual
 source "${RELAX_DIR}/scripts/models/qwen35-9B.sh"   # -> MODEL_ARGS
@@ -215,7 +208,6 @@ LOG_ARGS=(
    --wandb-project counselor-harness-rl
    --wandb-group gspo
    --wandb-team ${WANDB_ENTITY:?set WANDB_ENTITY}
-   --wandb-key ${WANDB_API_KEY}
    --wandb-dir ${EXP_HOME}/wandb
 )
 

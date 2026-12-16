@@ -32,7 +32,6 @@ def main() -> None:
             str(p.relative_to(ROOT.parent.parent)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in files
         },
-        "decisions": "2026-11-03 user: corrected modalities; crisis monitor only; Q readability retained, D diagnostic, no O q^2; external calibration separately approved",
     }
     with (ROOT / "candidate_lock.json").open("x", encoding="utf-8") as stream:
         stream.write(json.dumps(lock, ensure_ascii=False, indent=2) + "\n")

@@ -29,7 +29,7 @@
 | L2 | 改变达成与维持 | 3 |
 | 合计 | 21簇 | 152 |
 
-2026-11-04。此文是21簇的独立中文展示元数据，由[文档导航](../../docs/index.md)及[规格](../../docs/specs/training/r19-rubrics/spec.md)使用；不送入judge，不参与评分或训练加载。编号是唯一兼容标识，不引入第二套语义ID。
+此文列出 21 个簇的中文定义，不送入 judge，不参与评分或训练加载。编号是唯一兼容标识，不引入第二套语义ID。
 
 题目归属、权重及门控以[capabilities.json](capabilities.json)和[clusters.json](clusters.json)为准，逐题来源与合并约束见[MAPPING.md](MAPPING.md)、[mapping.json](mapping.json)及[source_manifest.json](source_manifest.json)。下列来源定位直接摘取当前题库的source字段；v6路径相对rubrics目录，sources路径相对本目录，代码路径相对原生仓。它们是本地资产的来源说明，不是心理测量验证结论。名称与定义是对当前归属的编辑性概括，不能覆盖题目锚点。
 
@@ -388,4 +388,4 @@
 
 正向题合计152；3项危机监控、1项overall监控与74条红线不属于上述正向簇。结构启用随课程、流派、会谈阶段和资料变化，题库数不等于每场分母。T5、T6、O1的异质性及跨簇概念交叠保留为未来设计问题；未来拆簇或迁题需要独立版本与验证，本次不实施。
 
-/8 在线 C5/C6 另以 O2/O3 的共同题构造协作量，并增评独立的 K 双题。原簇和分母仍按上表。[患者因子规格](../../docs/specs/training/r19-rubrics/spec.md)
+/8 在线 C5/C6 另以 O2/O3 的共同题构造协作量，并增评独立的 K 双题。原簇和分母仍按上表。

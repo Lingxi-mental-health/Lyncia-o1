@@ -1,4 +1,5 @@
 #!/bin/bash
+set +x
 # 多模态(音频) SFT: Qwen3-Omni-30B-A3B-Instruct(非 thinking 底座 + 无 CoT 数据)。
 # 与 run_sft_qwen3omni_30B_A3B_mm.sh(Thinking 版)同一套集群/并行/超参配方,
 # 差异只有四处:
@@ -17,13 +18,13 @@
 #
 # generation_config 已核查:Instruct 版顶层无采样参数,无 Thinking 版那个
 # save-hf 严格校验死锁的隐患,无需改 do_sample。
-set -ex
+set -e
 set -o pipefail
 now=$(date "+%Y-%m-%d-%H:%M:%S")
 
-RELAX_DIR=/workspace/Lyncia-o1/training/third_party/Relax
 # 仓库自身位置从脚本路径推导(可被环境变量覆盖),支持从任意 checkout 运行
 HARNESS_DIR="${HARNESS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+RELAX_DIR="${RELAX_DIR:-$HARNESS_DIR/.runtime/Relax}"
 HF_CKPT="${HF_CKPT:-/workspace/models/Qwen3-Omni-30B-A3B-Instruct}"
 # 冻结阶梯配置(与 Thinking 版同义): A=全放开 B=+冻音频/视觉塔 C=B+冻 MoE router
 FREEZE_CFG="${FREEZE_CFG:-A}"
@@ -46,22 +47,22 @@ SAVE_INTERVAL="${SAVE_INTERVAL:-41}"            # 一个 epoch 一存
 HF_SAVE="${HF_SAVE:-${EXP_HOME}/hf/step_{rollout_id}}"  # --save-hf 模板,产出离线推理用 HF ckpt
 EVAL_AFTER_TRAIN="${EVAL_AFTER_TRAIN:-1}"       # 训练结束自动逐 ckpt 离线 val 推理
 # wandb credentials (.env: WANDB_API_KEY / WANDB_ENTITY / WANDB_MODE)
-set +x; source ${HARNESS_DIR}/.env >/dev/null 2>&1 || true; set -x
+set +x; source "${HARNESS_DIR}/.env" >/dev/null 2>&1 || true
 
 [ -f "${PROMPT_DATA}" ] || { echo "ERROR: PROMPT_DATA not found: ${PROMPT_DATA}" >&2; exit 1; }
 [ -f "${VAL_DATA}" ] || { echo "ERROR: VAL_DATA not found: ${VAL_DATA}" >&2; exit 1; }
 
-EXAMPLE_ROOT=/workspace/relax_env
-RELAX_ENV_PREFIX="${EXAMPLE_ROOT}/relax"
+EXAMPLE_ROOT="${EXAMPLE_ROOT:-/workspace/relax_env}"
+RELAX_ENV_PREFIX="${RELAX_ENV_PREFIX:-${EXAMPLE_ROOT}/relax}"
 DRIVER_PY="${RELAX_ENV_PREFIX}/bin/python"
 export RELAX="${RELAX_DIR}"
-export MEGATRON="${EXAMPLE_ROOT}/Megatron-LM"
+export MEGATRON="${MEGATRON:-${EXAMPLE_ROOT}/Megatron-LM}"
 export PATH="${RELAX_ENV_PREFIX}/bin:${PATH}"
 export CUDA_HOME="${RELAX_ENV_PREFIX}"
 export PYTHONPATH="${RELAX}:${MEGATRON}:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-_SP="${RELAX_ENV_PREFIX}/lib/python3.12/site-packages"
+_SP=$("${RELAX_ENV_PREFIX}/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 export LD_LIBRARY_PATH="${_SP}/torch/lib:${_SP}/nvidia/nccl/lib:${_SP}/nvidia/cudnn/lib:${_SP}/nvidia/cublas/lib:${_SP}/nvidia/nvshmem/lib:${RELAX_ENV_PREFIX}/targets/x86_64-linux/lib:${LD_LIBRARY_PATH:-}"
 export no_proxy="*"; export NO_PROXY="*"
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY 2>/dev/null || true
@@ -168,7 +169,6 @@ LOG_ARGS=(
    --wandb-project counselor-harness-rl
    --wandb-group sft-mm-instruct
    --wandb-team ${WANDB_ENTITY:?set WANDB_ENTITY}
-   --wandb-key ${WANDB_API_KEY}
    --wandb-dir ${EXP_HOME}/wandb
 )
 

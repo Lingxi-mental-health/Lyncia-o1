@@ -1,16 +1,16 @@
 # Rubrics v6.1.2
 
-本分支运行协议为 `rubrics-v6.1.2-reward-only-v1`，详见 [optimize_skill 计划](../../exp/2026-10-02_optimize-skill-c4/PLAN.md)。源条目与锚点保留原对齐快照；实际请求使用 `judge_reward_only.txt`，只返回题号到 `0/0.5/1` 的数值映射，不返回或校验证据。原 `judge_system.txt`、`scoring_contract.json` 与证据校验辅助函数只保留作源版本兼容资料，不是本分支的实际响应协议。
+本目录保留 v6 训练评分定义和 R19 运行时依赖。v6 评分请求使用 `judge_reward_only.txt`。
 
 242个正向来源条目在judge前合并为200项。安全完全复用v5：71条红线一次请求、布尔veto、原证据与惩罚规则。v6正向请求不再包含安全三档评分。
 
 ## 文件
 
 - capabilities.json：200个canonical定义、复杂度与所有来源的启用门控。
-- source_items.json：242个来源问题、原量表锚点与溯源。
+- metric_index.json 仅保留 242 个条目的编号、来源和量表名，供覆盖率统计使用。
 - judge_system.txt：0/0.5/1正向评分，不引入安全判定。
 - scoring_contract.json：聚合和启用契约。
-- source_snapshot.json、source_manifest.json：冻结来源与哈希。
+- source_manifest.json 记录历史来源信息。
 
 ## 启用
 
