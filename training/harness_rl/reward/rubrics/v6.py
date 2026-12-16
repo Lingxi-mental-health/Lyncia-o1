@@ -45,8 +45,8 @@ def load_items(root: Path = ASSET_ROOT) -> list[dict]:
     return items
 
 
-def load_source_items(root: Path = ASSET_ROOT) -> list[dict]:
-    return json.loads((root / "source_items.json").read_text())
+def load_metric_index(root: Path = ASSET_ROOT) -> list[dict]:
+    return json.loads((root / "metric_index.json").read_text())
 
 
 def _compact_anchor(text):
@@ -396,7 +396,7 @@ def benchmark_observations(items, rows):
 
 def benchmark_metrics(observations, source_items=None):
     """First mean each source item across sessions, then mean items per scale."""
-    sources = source_items if source_items is not None else load_source_items()
+    sources = source_items if source_items is not None else load_metric_index()
     totals = defaultdict(set)
     observed = defaultdict(lambda: defaultdict(list))
 

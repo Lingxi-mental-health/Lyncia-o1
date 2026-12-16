@@ -133,12 +133,12 @@ python -m data_synthesis.sft_postprocess --config <config.json> --output runs/<r
 
 ```bash
 cd training
-uv sync --locked                       # 训练 harness 环境
-bash scripts/setup_relax.sh            # 固定 Relax 版本并打上 Lyncia-o1 引擎补丁
-python -m harness_rl.r19_train --dry-run
+uv sync --locked --extra providers                       # 训练 harness 环境
+uv run --no-sync bash scripts/setup_relax.sh            # 固定 Relax 版本并打上 Lyncia-o1 引擎补丁
+uv run --no-sync python -m harness_rl.r19_train --dry-run
 ```
 
-dry-run 会校验配方和全部冻结的实现指纹，并打印 C1 阶段的完整环境，不需要 GPU。真实训练还需要
+dry-run 会校验配方和奖励实现指纹，并打印 C1 阶段的完整环境，不需要 GPU。真实训练还需要
 训练数据、S6 SFT checkpoint、模拟来访者与判官服务，以及多机 GPU 集群，见
 [`training/README.md`](training/README.md) 与 [`training/PROVENANCE.md`](training/PROVENANCE.md)。
 

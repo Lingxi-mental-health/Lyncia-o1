@@ -1,31 +1,32 @@
 #!/bin/bash
+set +x
 # SFT cold-start: Qwen3.5-9B on the PsychEval four-tag seed (WP5 stage 1).
 # Template: Relax examples/cot_compression/run_relax_qwen3_4b_thinking_sft_8xGPU.sh
 # Env recipe + model args identical to the proven GSPO run (all 18 fixes apply).
-set -ex
+set -e
 set -o pipefail
 now=$(date "+%Y-%m-%d-%H:%M:%S")
 
-RELAX_DIR=/workspace/Lyncia-o1/training/third_party/Relax
-HARNESS_DIR=/workspace/Lyncia-o1/training
-MODEL_DIR=/workspace/models
-EXP_HOME=${EXP_HOME:-${HARNESS_DIR:-/workspace/Lyncia-o1/training}/exp/2026-07-20_sft-qwen35-9b-psycheval-fourtag}
+HARNESS_DIR="${HARNESS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+RELAX_DIR="${RELAX_DIR:-$HARNESS_DIR/.runtime/Relax}"
+MODEL_DIR="${MODEL_DIR:-/workspace/models}"
+EXP_HOME=${EXP_HOME:-${HARNESS_DIR}/exp/2026-07-20_sft-qwen35-9b-psycheval-fourtag}
 SAVE_DIR=${SAVE_DIR:-${EXP_HOME}/checkpoints}
 NUM_EPOCH="${NUM_EPOCH:=2}"
 # wandb credentials (.env: WANDB_API_KEY / WANDB_ENTITY / WANDB_MODE)
-set +x; source ${HARNESS_DIR:-/workspace/Lyncia-o1/training}/.env >/dev/null 2>&1 || true; set -x
+set +x; source "${HARNESS_DIR}/.env" >/dev/null 2>&1 || true
 
-EXAMPLE_ROOT=/workspace/relax_env
-RELAX_ENV_PREFIX="${EXAMPLE_ROOT}/relax"
+EXAMPLE_ROOT="${EXAMPLE_ROOT:-/workspace/relax_env}"
+RELAX_ENV_PREFIX="${RELAX_ENV_PREFIX:-${EXAMPLE_ROOT}/relax}"
 DRIVER_PY="${RELAX_ENV_PREFIX}/bin/python"
 export RELAX="${RELAX_DIR}"
-export MEGATRON="${EXAMPLE_ROOT}/Megatron-LM"
+export MEGATRON="${MEGATRON:-${EXAMPLE_ROOT}/Megatron-LM}"
 export PATH="${RELAX_ENV_PREFIX}/bin:${PATH}"
 export CUDA_HOME="${RELAX_ENV_PREFIX}"
 export PYTHONPATH="${RELAX}:${MEGATRON}:${PYTHONPATH:-}"
 export PYTHONUNBUFFERED=1
 export CUDA_DEVICE_MAX_CONNECTIONS=1
-_SP="${RELAX_ENV_PREFIX}/lib/python3.12/site-packages"
+_SP=$("${RELAX_ENV_PREFIX}/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 export LD_LIBRARY_PATH="${_SP}/torch/lib:${_SP}/nvidia/nccl/lib:${_SP}/nvidia/cudnn/lib:${_SP}/nvidia/cublas/lib:${_SP}/nvidia/nvshmem/lib:${RELAX_ENV_PREFIX}/targets/x86_64-linux/lib:${LD_LIBRARY_PATH:-}"
 export no_proxy="*"; export NO_PROXY="*"
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY 2>/dev/null || true
@@ -93,7 +94,6 @@ LOG_ARGS=(
    --wandb-project counselor-harness-rl
    --wandb-group sft
    --wandb-team ${WANDB_ENTITY:?set WANDB_ENTITY}
-   --wandb-key ${WANDB_API_KEY}
    --wandb-dir ${EXP_HOME}/wandb
 )
 

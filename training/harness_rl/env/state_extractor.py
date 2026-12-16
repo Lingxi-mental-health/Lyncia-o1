@@ -138,10 +138,21 @@ def _emotion_sft_user(context_lines: list[str], patient_utterance: str) -> str:
     return "\n".join(parts)
 
 
+def _legacy_emotion_prompt() -> str:
+    """Only the optional pre-R18 extractor needs an external SFT system prompt."""
+    import os
+    from pathlib import Path
+
+    path = os.getenv("HARNESS_EMOTION_SFT_PROMPT")
+    if not path:
+        raise ValueError("Set HARNESS_EMOTION_SFT_PROMPT to the legacy SFT prompt file")
+    return Path(path).read_text(encoding="utf-8")
+
+
 @traced("emotion")
 def _extract_emotion_turn(context_lines: list[str], patient_utterance: str) -> dict:
     """Emotion-only extraction through the independently served SFT model."""
-    from annotation.psyinsight_emotion.sft_prompt import SYSTEM as SFT_SYSTEM
+    SFT_SYSTEM = _legacy_emotion_prompt()
 
     raw = config.emotion_extractor_chat(
         [
@@ -168,7 +179,7 @@ def extract_emotion_batch(entries: list[dict]) -> list[dict]:
         from harness_rl.env.r18_emotion import extract_batch
 
         return extract_batch(entries)
-    from annotation.psyinsight_emotion.sft_prompt import SYSTEM as SFT_SYSTEM
+    SFT_SYSTEM = _legacy_emotion_prompt()
     from harness_rl.reward.scoped_schema import object_schema, nonblank
     from harness_rl.reward.r16_judge import ScoringInfrastructureError
 

@@ -26,7 +26,11 @@ def main() -> None:
         action="store_true",
         help="Package a non-launchable draft with failed L2 evidence; never bypass its gate",
     )
+    parser.add_argument("--gpu-python", default="3.12", help="Python major.minor on GPU nodes")
     args = parser.parse_args()
+    major, _, minor = args.gpu_python.partition(".")
+    if major != "3" or not minor.isdecimal():
+        parser.error("--gpu-python must be 3.x")
     remote = Path("/workspace") / args.run_id
     output = Path("/workspace/artifacts") / args.run_id
     manifest = dict(
@@ -70,10 +74,11 @@ def main() -> None:
                 "ls-files",
                 "-z",
                 "--cached",
-                "--others",
-                "--exclude-standard",
                 "--",
                 "harness_rl",
+                "patient",
+                "exp/2026-11-20_r19-formal",
+                "exp/2026-10-14_r18-train/scripts",
                 "rubrics",
                 "prompts",
                 "patches",
@@ -105,7 +110,7 @@ def main() -> None:
     evidence.chmod(0o600)
     manifest["l2_receipt_sha256"] = hashlib.sha256(evidence.read_bytes()).hexdigest()
     env = Path(load_config()["deployment"]["environment_prefix"])
-    site = env / "lib/python3.12/site-packages"
+    site = env / f"lib/python{args.gpu_python}/site-packages"
     libraries = (
         [site / "torch/lib"]
         + [site / "nvidia" / name / "lib" for name in ("nccl", "cudnn", "cublas", "nvshmem")]

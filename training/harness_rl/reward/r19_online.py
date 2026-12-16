@@ -219,7 +219,7 @@ class Executor:
 def runtime_executor() -> Iterator[Executor]:
     """Own the HTTP client; reuse the R18 account/model rate ledger across processes."""
     import httpx
-    from harness_rl.reward.v6_cloud import settings, quota, quota_limits
+    from harness_rl.reward.v6_cloud import settings, quota, quota_limits, judge_base_url
     from harness_rl.reward.r19_dispatch import load_profile
 
     profile = load_profile(Path(os.environ["HARNESS_R19_PROFILE"]))
@@ -231,12 +231,13 @@ def runtime_executor() -> Iterator[Executor]:
     if tuple(read_limits()) != (profile["rpm"], profile["tpm"]):
         raise ValueError("R19 quota configuration differs from profile")
     root = Path(os.environ["HARNESS_R19_LEDGER"])
+    endpoint = judge_base_url() + "/chat/completions"
     with httpx.Client(trust_env=False, timeout=180.0) as client:
 
         def send(body: dict[str, Any]) -> dict[str, Any]:
             try:
                 response = client.post(
-                    "https://qianfan.baidubce.com/v2/chat/completions",
+                    endpoint,
                     headers={"Authorization": "Bearer " + key},
                     json=body,
                 )

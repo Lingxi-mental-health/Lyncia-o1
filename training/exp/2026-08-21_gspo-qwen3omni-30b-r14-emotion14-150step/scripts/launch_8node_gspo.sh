@@ -47,9 +47,7 @@
 #     distributed optimizer over fewer ranks than DP6 (~1.5x per-GPU optim
 #     memory); if it OOMs lower --max-tokens-per-gpu. (2) grad_norm band
 #     1-3 expected for fresh runs; monotonic climb past ~5 = drift signature.
-# Judge = deepseek-v4-pro via qianfan (BAIDU_API_KEY from HARNESS_DIR/.env or
-# Lyncia-OmniPsychoEval/.env on the PFS; train nodes need direct egress to
-# qianfan.baidubce.com — proxies are scrubbed, no_proxy=*).
+# Provision judge credentials privately on the worker nodes.
 #
 # Cluster split (8 nodes x 8 GPU = 64 GPU):
 #   * 6 TRAIN nodes (48 GPU) — form a Ray cluster among themselves; the head
@@ -107,9 +105,9 @@ NCCL_SOCKET_IFNAME="${NCCL_SOCKET_IFNAME:-}"   # set on multi-NIC hosts (e.g. et
 # ---- paths (all on the shared filesystem /workspace, visible on every node) ----------
 EXAMPLE_ROOT="${EXAMPLE_ROOT:-/workspace/relax_env}"
 RELAX_ENV_PREFIX="${RELAX_ENV_PREFIX:-${EXAMPLE_ROOT}/relax}"   # real conda env prefix
-RELAX_DIR="${RELAX_DIR:-/workspace/Lyncia-o1/training/third_party/Relax}"
 MEGATRON_DIR="${MEGATRON_DIR:-${EXAMPLE_ROOT}/Megatron-LM}"
-HARNESS_DIR="${HARNESS_DIR:-/workspace/Lyncia-o1/training}"
+HARNESS_DIR="${HARNESS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
+RELAX_DIR="${RELAX_DIR:-$HARNESS_DIR/.runtime/Relax}"
 # r8: FRESH RL from the SFT-r2 checkpoint (RESUME=0 -> run script loads
 # SFT_CKPT with --finetune; iteration starts at 0 by definition here).
 # 本轮实验目录。**每开新轮必须改这里** —— r11 首次拉起时它仍指向 r10,导致 r11 的
@@ -122,7 +120,7 @@ export SFT_CKPT="${SFT_CKPT:-${HARNESS_DIR}/exp/2026-07-29_sft-qwen3omni-30b-r3-
 MODEL_DIR="${MODEL_DIR:-/workspace/models}"
 
 # ---- conda (Miniforge; installer bundled on the PFS) ------------------------
-CONDA_ROOT="${CONDA_ROOT:-/root/forge}"
+CONDA_ROOT="${CONDA_ROOT:-${HOME}/forge}"
 MINIFORGE_INSTALLER="${MINIFORGE_INSTALLER:-/workspace/Miniforge3-Linux-x86_64.sh}"
 
 # ---- patient server model ---------------------------------------------------
@@ -213,7 +211,7 @@ unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY 2>/dev/null || true
 # env activation. The relax stack (python/ray/sglang/torch) lives in a conda env
 # on the PFS; the container image contributes only the NVIDIA driver + bash/curl.
 #
-# conda is BEST-EFFORT: on an ephemeral cloud container /root/forge is empty, so
+# conda is BEST-EFFORT: on an ephemeral cloud container ${HOME}/forge is empty, so
 # we try to install Miniforge from the PFS installer and `conda activate` — but
 # if that is unavailable, we fall back to pure PATH activation (prepend the env's
 # bin), which is exactly the proven relax_example_run/run.sh mechanism. Either
@@ -251,7 +249,8 @@ activate_env() {
     export PYTHONUNBUFFERED=1
     export CUDA_DEVICE_MAX_CONNECTIONS=1
     export TORCH_CUDA_ARCH_LIST="8.0"
-    local sp="${RELAX_ENV_PREFIX}/lib/python3.12/site-packages"
+    local sp
+    sp=$("${RELAX_ENV_PREFIX}/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
     export LIBRARY_PATH="${RELAX_ENV_PREFIX}/targets/x86_64-linux/lib:${RELAX_ENV_PREFIX}/lib"
     # MUST keep the inherited tail — container's real libcuda; ldconfig default
     # is a stale 510 driver that breaks cudart 12.8 (fix #10).
@@ -355,8 +354,6 @@ run_emotion() {
     local myrank myip; myrank="$(resolve_rank)"; myip="$(resolve_host_ip)"
     log "role=emotion (rank=${myrank:-?} ip=${myip}) — launching SGLang (${EMOTION_SERVED_NAME}, tp${EMOTION_TP} dp${EMOTION_DP}, :${EMOTION_PORT})"
     need_rdv && rdv_write "$myrank" "$myip"
-    ray stop --force 2>/dev/null || true
-    pkill -f '[s]glang.launch_server' 2>/dev/null || true
     sleep 2
     [ -f "${EMOTION_MODEL}/config.json" ] || die "merged emotion model missing or incomplete: ${EMOTION_MODEL}"
     mkdir -p "${EXP_HOME}/log"
@@ -377,7 +374,7 @@ run_emotion() {
         "${emotion_model_override[@]}" \
         --served-model-name "${EMOTION_SERVED_NAME}" \
         --tp "${EMOTION_TP}" --dp "${EMOTION_DP}" \
-        --host 0.0.0.0 --port "${EMOTION_PORT}" \
+        --host "${SGLANG_HOST:-${myip:?set SGLANG_HOST}}" --port "${EMOTION_PORT}" \
         --attention-backend triton --sampling-backend pytorch \
         "${emotion_graph_args[@]}" --mem-fraction-static "${EMOTION_MEM_FRACTION:-0.85}" \
         2>&1 | tee "${elog}"
@@ -406,10 +403,6 @@ run_patient() {
     local myrank myip; myrank="$(resolve_rank)"; myip="$(resolve_host_ip)"
     log "role=patient (rank=${myrank:-?} ip=${myip}) — launching SGLang (${PATIENT_SERVED_NAME}, tp${PATIENT_TP} dp${PATIENT_DP}, :${PATIENT_PORT})"
     need_rdv && rdv_write "$myrank" "$myip"   # let the head discover us (non-BML only)
-    ray stop --force 2>/dev/null || true              # patient nodes are NOT in the training cluster
-    if [ "${HARNESS_C7:-0}" != 1 ]; then
-        pkill -f '[s]glang.launch_server' 2>/dev/null || true
-    fi
     sleep 2
     [ -d "${PATIENT_MODEL}" ] || die "patient model missing: ${PATIENT_MODEL}"
     mkdir -p "${EXP_HOME}/log"
@@ -433,7 +426,7 @@ run_patient() {
         --model-path "${PATIENT_MODEL}" \
         --served-model-name "${PATIENT_SERVED_NAME}" \
         --tp "${PATIENT_TP}" --dp "${PATIENT_DP}" \
-        --host 0.0.0.0 --port "${PATIENT_PORT}" \
+        --host "${SGLANG_HOST:-${myip:?set SGLANG_HOST}}" --port "${PATIENT_PORT}" \
         --attention-backend triton --sampling-backend pytorch \
         "${patient_graph_args[@]}" --mem-fraction-static "${PATIENT_MEM_FRACTION:-0.85}" \
         2>&1 | tee "${plog}"
@@ -447,7 +440,6 @@ run_train_worker() {
     [ -n "$head_ip" ] || die "cannot resolve head address (MASTER_ADDR)"
     log "role=train-worker (rank=${myrank:-?} ip=${myip}) — joining Ray head ${head_ip}:${GCS_PORT}"
     need_rdv && rdv_write "$myrank" "$myip"
-    ray stop --force 2>/dev/null || true; pkill -9 sglang 2>/dev/null || true; sleep 2
 
     local i
     for i in $(seq 1 120); do
@@ -457,10 +449,9 @@ run_train_worker() {
     done
     local joined=0
     for i in $(seq 1 30); do
-        ray stop --force >/dev/null 2>&1 || true
         if ray start --address="${head_ip}:${GCS_PORT}" --num-gpus "${NUM_GPUS}" \
                --node-ip-address "${myip}" --disable-usage-stats \
-               --dashboard-host=0.0.0.0 --dashboard-port="${DASHBOARD_PORT}"; then
+               --dashboard-host="${RAY_DASHBOARD_HOST:-127.0.0.1}" --dashboard-port="${DASHBOARD_PORT}"; then
             joined=1; log "joined Ray cluster (attempt ${i})"; break
         fi
         log "ray start failed (attempt ${i}), retrying in 5s"; sleep 5
@@ -560,10 +551,9 @@ run_train_head() {
     local myip head_start; myip="$(resolve_host_ip)"; head_start="$(date +%s)"
     log "role=train-head (ip=${myip}) — starting Ray head; expecting ${N_TRAIN} train nodes / $(( N_TRAIN * NUM_GPUS )) GPU"
     need_rdv && rdv_write "0" "$myip"
-    ray stop --force 2>/dev/null || true; pkill -9 sglang 2>/dev/null || true; sleep 3
 
     ray start --head --node-ip-address "${myip}" --num-gpus "${NUM_GPUS}" \
-        --disable-usage-stats --dashboard-host=0.0.0.0 --dashboard-port="${DASHBOARD_PORT}"
+        --disable-usage-stats --dashboard-host="${RAY_DASHBOARD_HOST:-127.0.0.1}" --dashboard-port="${DASHBOARD_PORT}"
     sleep 5
 
     local i gpu dev

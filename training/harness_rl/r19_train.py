@@ -35,6 +35,9 @@ DEPLOYMENT_KEYS = (
 
 def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     config = json.loads(path.read_text(encoding="utf-8"))
+    if config.get("experiment") == "r19_local":
+        if "launch_allowed" in config or "acceptance_receipt" in config:
+            raise ValueError("local deployments cannot reuse formal acceptance fields")
     pilot = config.get("experiment") == "r19_pilot"
     if pilot and config != pilot_config(
         load_config(),
@@ -76,7 +79,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         cuda_graph=True,
     )
     if config["parameters"] != fixed:
-        raise ValueError("R19 parameters differ from user-confirmed R18 recipe")
+        raise ValueError("R19 parameters differ from the release recipe")
     if config.get("validation") != dict(
         version="r19-fixed-protocol-v1", weights=[50, 40, 10], seed=1904
     ):
@@ -124,7 +127,7 @@ def pilot_config(
     deployment = {
         **base["deployment"],
         "output_root": str(output),
-        "engine_root": "/workspace/Lyncia-o1/training/third_party/Relax",
+        "engine_root": "/workspace/Lyncia-o1/training/.runtime/Relax",
         "sft_checkpoint": (
             "/workspace/Lyncia-o1/training/"
             "exp/2026-09-13_sft-qwen3omni-30b-r16-crisis-16k/checkpoints"
@@ -137,7 +140,7 @@ def pilot_config(
             else C5_PILOT_OUTPUT
             if c5_handoff
             else C3_PILOT_OUTPUT,
-            engine_root="/workspace/Lyncia-o1/training/third_party/Relax",
+            engine_root="/workspace/Lyncia-o1/training/.runtime/Relax",
         )
     return {
         **{k: v for k, v in base.items() if k not in ("adaptive_refill_stages", "refill_policy")},
@@ -219,7 +222,7 @@ def stage_environment(
     env = dict(
         HARNESS_R19="1",
         HARNESS_R19_DR_TULU=("after-100" if formal else "1") if stage == "C6" else "0",
-        HARNESS_CRISIS_API_URL="http://127.0.0.1:3244/predict",
+        HARNESS_CRISIS_API_URL=config.get("crisis_api_url", "http://127.0.0.1:3244/predict"),
         HARNESS_CRISIS_API_TIMEOUT="180",
         HARNESS_CRISIS_API_MAX_INFLIGHT="32",
         HARNESS_CRISIS_API_QPS="20",
@@ -319,6 +322,8 @@ def stage_environment(
         store = Journal(Path(env["HARNESS_R19_JOURNAL"]))
         if resume_update >= 0:
             if Path(load).resolve() != (output / "checkpoints").resolve():
+                if config.get("experiment") == "r19_local":
+                    raise ValueError("local resume requires this stage's checkpoint directory")
                 if resume_update == 149:
                     from harness_rl.r19_handoff150 import verify_origin
                 else:
@@ -371,7 +376,10 @@ def stage_environment(
 
 
 def check_launch(config: Mapping[str, Any], env: Mapping[str, str]) -> None:
-    """Fail before shell/Ray side effects. This candidate remains deliberately locked."""
+    """Validate a deployment before shell or Ray side effects."""
+    if config.get("experiment") == "r19_local":
+        check_deployment(config, env)
+        return
     if config.get("experiment") == "r19_pilot":
         if config != pilot_config(
             load_config(),
@@ -427,7 +435,7 @@ def check_launch(config: Mapping[str, Any], env: Mapping[str, str]) -> None:
 def check_formal_receipt(config: Mapping[str, Any], env: Mapping[str, str]) -> None:
     if config["launch_allowed"] is not True:
         raise ValueError(
-            "R19 formal training locked: user authorization and L2/L3 acceptance pending"
+            "Archived formal run requires its original receipts. Use harness_rl.r19_local for new runs."
         )
     # Current artifact never asserts calibration/acceptance; future release must supply receipts.
     if not config.get("acceptance_receipt"):
@@ -464,7 +472,13 @@ def check_deployment(config: Mapping[str, Any], env: Mapping[str, str]) -> None:
             raise ValueError("R19 deployment input missing: " + key)
     for key, digest in config["data_sha256"].items():
         path = Path(config["deployment"][key])
-        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if config.get("experiment") == "r19_local":
+            from harness_rl.r19_local import input_digest
+
+            actual = input_digest(path, config["deployment"], c6=key.startswith("c6_"))
+        else:
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual != digest:
             raise ValueError("R19 training data drift: " + key)
     checkpoint = Path(config["deployment"]["sft_checkpoint"])
     iteration = config["sft_iteration"]
@@ -489,16 +503,18 @@ def main() -> None:
         type=int,
         help="saved rollout ID; -1 replays original initialization before the first stage checkpoint",
     )
-    parser.add_argument("--launch", action="store_true")
-    parser.add_argument("--check-launch", action="store_true")
-    parser.add_argument("--dry-run", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--launch", action="store_true")
+    mode.add_argument("--check-launch", action="store_true")
+    mode.add_argument("--check-shell", action="store_true", help=argparse.SUPPRESS)
+    mode.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     config = load_config(args.config)
-    if args.dry_run and (args.launch or args.check_launch):
-        parser.error("dry-run cannot launch")
+
     if (
         not args.launch
         and not args.check_launch
+        and not args.check_shell
         and any(not v for v in config["deployment"].values())
     ):
         print(
@@ -514,13 +530,13 @@ def main() -> None:
         return
     env = stage_environment(config, args.stage, load=args.load, resume_update=args.resume_update)
     env["HARNESS_R19_CONFIG"] = str(args.config.resolve())
-    if args.launch or args.check_launch:
+    if args.launch or args.check_launch or args.check_shell:
         check_launch(config, env)
-        if args.check_launch:
+        if args.check_shell:
             for key, value in env.items():
                 if key != "HARNESS_R19_CONFIG" and os.environ.get(key) != value:
                     raise ValueError("R19 shell environment drift: " + key)
-    if args.launch:
+    if args.launch or args.check_launch:
         inherited = {
             k: v
             for k, v in os.environ.items()
@@ -535,7 +551,21 @@ def main() -> None:
             if not os.environ.get(key):
                 raise ValueError("missing explicit service setting: " + key)
             inherited[key] = os.environ[key]
-        inherited["HARNESS_V6_ENV_FILE"] = os.environ["HARNESS_V6_ENV_FILE"]
+        env_file = Path(os.environ.get("HARNESS_V6_ENV_FILE", ROOT / ".env"))
+        if not env_file.is_absolute() or not env_file.is_file():
+            raise ValueError("set HARNESS_V6_ENV_FILE to an absolute shared file")
+        inherited["HARNESS_V6_ENV_FILE"] = str(env_file)
+        if not Path(inherited["HARNESS_V6_QUOTA_DIR"]).is_absolute():
+            raise ValueError("HARNESS_V6_QUOTA_DIR must be absolute")
+        from harness_rl.reward.v6_cloud import settings, judge_base_url
+
+        model, _ = settings()
+        judge_base_url()
+        if model != env["HARNESS_JUDGE_MODEL"]:
+            raise ValueError("judge model differs from the selected profile")
+        if args.check_launch:
+            print(json.dumps({"status": "deployment_checked", "stage": args.stage}))
+            return
         subprocess.run(
             ["bash", str(ROOT / "scripts/run_gspo_qwen3omni_30B_A3B.sh")],
             env={**inherited, **env},
@@ -543,7 +573,7 @@ def main() -> None:
             check=True,
             timeout=7 * 24 * 3600,
         )
-    elif not args.check_launch:
+    elif not args.check_shell:
         print(
             json.dumps(
                 dict(

@@ -60,7 +60,7 @@ Lyncia-o1/
 │   ├── patches/relax/               #   engine patch + R19 hooks for Relax
 │   ├── third_party/Relax/           #   submodule: github.com/redai-studio/Relax
 │   ├── scripts/                     #   setup_relax.sh, preflight, launch scripts
-│   └── PROVENANCE.md                #   source commits and what was changed for release
+│   └── PROVENANCE.md                #   release provenance and known limitations
 ├── requirements.txt
 ├── LICENSE
 └── .env.example
@@ -139,12 +139,12 @@ The released checkpoint is **R19, stage C6, update 199 (S199)**.
 
 ```bash
 cd training
-uv sync --locked                       # harness environment
-bash scripts/setup_relax.sh            # pin Relax and apply the Lyncia-o1 engine patches
-python -m harness_rl.r19_train --dry-run
+uv sync --locked --extra providers                       # harness environment
+uv run --no-sync bash scripts/setup_relax.sh            # pin Relax and apply the Lyncia-o1 engine patches
+uv run --no-sync python -m harness_rl.r19_train --dry-run
 ```
 
-The dry-run checks the recipe and every frozen implementation fingerprint, then prints the
+The dry-run checks the recipe and reward implementation fingerprints, then prints the
 resolved C1 stage environment without a GPU. A real run needs the training data, the S6 SFT
 checkpoint, simulated-client and judge services, and a multi-node GPU cluster; see
 [`training/README.md`](training/README.md) and [`training/PROVENANCE.md`](training/PROVENANCE.md).

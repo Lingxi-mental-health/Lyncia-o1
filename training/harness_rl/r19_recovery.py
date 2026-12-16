@@ -107,6 +107,7 @@ FORMAL_C2_RECEIPT = "249f90e0ee5e3abe0fab23992883d2efac8fde67625074b1f2c48153b14
 def _formal_c2_handoff(config: Mapping[str, Any], stage: str, root: Path) -> bool:
     return (
         stage == "C3"
+        and config.get("experiment") != "r19_local"
         and config.get("version") == "r19-train/11"
         and root == FORMAL_C2
         and root == root.resolve()
