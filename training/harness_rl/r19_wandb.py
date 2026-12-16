@@ -8,7 +8,7 @@ import time
 
 def install(wandb):
     original = wandb.init
-    if getattr(original, "_r19_pilot_online", False):
+    if getattr(original, "_r19_online", False):
         return
 
     @functools.wraps(original)
@@ -44,5 +44,5 @@ def install(wandb):
                 )
                 time.sleep(2 ** (attempt + 1))
 
-    init._r19_pilot_online = True
+    init._r19_online = True
     wandb.init = init

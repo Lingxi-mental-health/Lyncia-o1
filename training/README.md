@@ -176,4 +176,4 @@ python -m harness_rl.r19_train --config run.local.json --stage C1 --launch
 For C2–C6 pass `--load /absolute/output_root/C1/checkpoints` with the immediately
 preceding stage substituted. A same-stage resume requires the original journal,
 the stage's own checkpoint directory and `--resume-update` with its saved zero-based ID.
-Legacy pilot and handoff scripts in `exp/` are separate from this workflow.
+The historical handoff scripts in `exp/` are separate from this workflow.

@@ -74,7 +74,7 @@ def implementation_hash() -> str:
         "harness_rl/r19_launch.py",
         "harness_rl/relax_entrypoint.py",
         "harness_rl/relax_patches.py",
-        "harness_rl/r19_pilot_wandb.py",
+        "harness_rl/r19_wandb.py",
         "exp/2026-11-20_r19-formal/stages.sh",
         "harness_rl/r19_curriculum.py",
         "harness_rl/r19_journal.py",

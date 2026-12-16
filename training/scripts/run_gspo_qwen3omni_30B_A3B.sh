@@ -10,6 +10,12 @@ set +x
 set -e
 set -o pipefail
 
+# Reject retired launch modes before they can fall through to training.
+if [[ "${PILOT_FINAL_EVAL:-}" == 1 || -n "${HARNESS_R19_TRIAL_MANIFEST:-}" || -n "${R19_TRIAL_PHASE:-}" ]]; then
+    echo "The legacy R19 pilot workflow has been retired." >&2
+    exit 2
+fi
+
 # A source/path probe exits before dotenv, Ray, CUDA or cluster commands.
 source "$(dirname "${BASH_SOURCE[0]}")/workspace_launch_binding.sh"
 if [[ "${COUNSELOR_LAUNCH_PROBE:-0}" == "1" ]]; then
@@ -33,14 +39,10 @@ fi
 if [[ "${HARNESS_R19:-0}" == 1 ]]; then
     if [[ "${R19_GENERATION_PROBE:-}" == 1 ]]; then
         python3 -m harness_rl.r19_generation_probe --check-shell
-    elif [[ "${PILOT_FINAL_EVAL:-}" == 1 ]]; then
-        python3 -m harness_rl.r19_final_eval --check-shell
     elif [[ -n "${R19_REFILL_ACCEPTANCE_PHASE:-}" ]]; then
         python3 -m harness_rl.r19_refill_acceptance check-shell --config "${HARNESS_R19_CONFIG:?}" --phase "$R19_REFILL_ACCEPTANCE_PHASE"
     elif [[ -n "${R19_ACCEPTANCE_PHASE:-}" ]]; then
         python3 -m harness_rl.r19_acceptance check-shell --phase "$R19_ACCEPTANCE_PHASE" --stage "${HARNESS_CURRICULUM:?}"
-    elif [[ -n "${HARNESS_R19_TRIAL_MANIFEST:-}" ]]; then
-        python3 -m harness_rl.r19_trial check-shell --manifest "$HARNESS_R19_TRIAL_MANIFEST"
     else
         R19_RESUME_ARGS=()
         if [[ -n "${HARNESS_R19_RESUME_UPDATE:-}" ]]; then
@@ -57,11 +59,6 @@ if [[ -n "${R18_C6_REVALIDATE_DIR:-}" ]]; then
    python3 -m harness_rl.c6_revalidate_launch --verify-runtime
    ENTRYPOINT=harness_rl.c6_revalidate
    HEALTH_ARGS=()
-fi
-
-if [[ "${PILOT_FINAL_EVAL:-}" == 1 ]]; then
-    ENTRYPOINT=harness_rl.r19_final_eval
-    HEALTH_ARGS=()
 fi
 
 if [[ "${R19_GENERATION_PROBE:-}" == 1 ]]; then
@@ -214,9 +211,6 @@ if [[ "${HARNESS_R19:-0}" == 1 ]]; then
         --group-rm --custom-rm-path harness_rl.reward.r19_group.reward_group --reward-key score
         --dynamic-sampling-filter-path harness_rl.reward.r19_group.filter_group)
     V6_LOG_ARGS=()
-fi
-if [[ "${PILOT_FINAL_EVAL:-}" == 1 ]]; then
-    V6_LOG_ARGS=(--custom-eval-rollout-log-function-path harness_rl.r19_final_eval.log_eval)
 fi
 ROLLOUT_ARGS=(
    "${V6_LOG_ARGS[@]}"
@@ -504,11 +498,11 @@ SGLANG_ARGS=(
 # W&B credentials must be provisioned on each worker.
 LOG_ARGS=(
    --tb-project-name counselor-gspo
-   --tb-experiment-name "${WANDB_PILOT_NAME:-${MODEL_NAME:-qwen3omni-30b-gspo}-${now}}"
+   --tb-experiment-name "${WANDB_RUN_NAME:-${MODEL_NAME:-qwen3omni-30b-gspo}-${now}}"
    --use-wandb
    --wandb-project ${WANDB_PROJECT:-counselor-harness-rl}
    --wandb-group ${WANDB_RUN_GROUP:-gspo}
-   ${WANDB_PILOT_NAME:+--disable-wandb-random-suffix}
+   ${WANDB_RUN_NAME:+--disable-wandb-random-suffix}
    ${HARNESS_JUDGE_CONTROL_DIR:+--disable-wandb-random-suffix}
    --wandb-team "${WANDB_ENTITY:-}"
    --wandb-dir ${EXP_HOME}/wandb
@@ -521,8 +515,6 @@ fi
 if [[ -n "${R18_C6_REVALIDATE_DIR:-}" ]]; then
    LOG_ARGS=()  # Independent artifacts only; no W&B or formal tracking writes.
 fi
-
-if [[ "${PILOT_FINAL_EVAL:-}" == 1 ]]; then LOG_ARGS=(); fi
 
 MISC_ARGS=(
    --no-rope-fusion

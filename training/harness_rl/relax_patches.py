@@ -576,7 +576,7 @@ def install() -> None:
 
     mapping = {}
     if os.environ.get("HARNESS_R19") == "1":
-        from harness_rl.r19_pilot_wandb import install as install_online_wandb
+        from harness_rl.r19_wandb import install as install_online_wandb
 
         def patch_wandb():
             install_online_wandb(sys.modules["wandb"])

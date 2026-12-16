@@ -276,7 +276,7 @@ def main() -> None:
         N_EMOTION="0",
         NUM_GPUS="8",
         PATIENT_MODEL=str(Path(stage_env["MODEL_DIR"]) / "Qwen3.5-9B"),
-        WANDB_PILOT_NAME="r19-formal-" + args.mode,
+        WANDB_RUN_NAME="r19-formal-" + args.mode,
         WANDB_RUN_GROUP=output.name,
         WANDB_DIR=str(output),
         HARNESS_V6_QUOTA_DIR="/dev/shm",

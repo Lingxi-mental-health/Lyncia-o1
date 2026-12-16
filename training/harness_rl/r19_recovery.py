@@ -88,17 +88,6 @@ def harness_source_hash() -> str:
     )
 
 
-# One authorized cross-version pilot transition, bound to the original job.
-PILOT_C1 = Path("/workspace/artifacts/r19_pilot_veto64_early_drain2/C1/checkpoints")
-PILOT_C1_MANIFEST = "e108ba9a3415b0c0160dc6162a7d11b9c449981b8eabdd7d2900eb90ee772e60"
-PILOT_C1_RECEIPT = "d731806655f5bfc35e7a390fa35e897c1edc74c3057ac6b52374560d2cb6e30e"
-
-
-PILOT_C2 = Path("/workspace/artifacts/r19_pilot_quota_refill/C2/checkpoints")
-PILOT_C2_MANIFEST = "5bac48773ec516c92619ad42c73cb52098efedb7467df341677e06f128306e79"
-PILOT_C2_RECEIPT = "bba0402e30b035dfe9532fae97178216023f814bf284c0d19968bdf2dfdcbcbc"
-
-
 FORMAL_C2 = Path("/workspace/artifacts/r19_formal_20261120/C2/checkpoints")
 FORMAL_C2_MANIFEST = "9f55c52979979a5bac199739058870b601f97e0dc1579dfd042a5892dded33c1"
 FORMAL_C2_RECEIPT = "249f90e0ee5e3abe0fab23992883d2efac8fde67625074b1f2c48153b1419e8b"
@@ -115,75 +104,13 @@ def _formal_c2_handoff(config: Mapping[str, Any], stage: str, root: Path) -> boo
     )
 
 
-def _c2_handoff(config: Mapping[str, Any], stage: str, root: Path) -> bool:
-    from harness_rl.r19_train import C3_PILOT_OUTPUT
-
-    return (
-        stage == "C3"
-        and config.get("experiment") == "r19_pilot"
-        and config["deployment"]["output_root"] == C3_PILOT_OUTPUT
-        and root == PILOT_C2
-        and root == root.resolve()
-    )
-
-
-PILOT_C4 = Path("/workspace/artifacts/r19_pilot_c3_10step_scoped/C4/checkpoints")
-PILOT_C4_MANIFEST = "9cf4c8589635ec185c9410a6c55d620b0ea3de6e555e0db359c4f8ee79596849"
-PILOT_C4_RECEIPT = "fb31940dea773f5d3d0e952f0bf9fba657975842ae93b8828638cd4943a6b60c"
-
-
-PILOT_C5 = Path("/workspace/artifacts/r19_pilot_c5_scoped_k/C5/checkpoints")
-PILOT_C5_MANIFEST = "b92db9205d9015738c94d2b5b1f253f0de970307dab97560b675741436dee373"
-PILOT_C5_RECEIPT = "aa2fdbc86f5c7361a8a3df6f0e5b22ca95f76c6b5b802ed79a1a6eb429018b1d"
-
-
-def _c5_handoff(config: Mapping[str, Any], stage: str, root: Path) -> bool:
-    from harness_rl.r19_train import C6_PILOT_OUTPUT
-
-    return (
-        stage == "C6"
-        and config.get("experiment") == "r19_pilot"
-        and config["deployment"]["output_root"] == C6_PILOT_OUTPUT
-        and root == PILOT_C5
-        and root.resolve() == root
-    )
-
-
-def _c4_handoff(config: Mapping[str, Any], stage: str, root: Path) -> bool:
-    from harness_rl.r19_train import C5_PILOT_OUTPUT
-
-    return (
-        stage == "C5"
-        and config.get("experiment") == "r19_pilot"
-        and config["deployment"]["output_root"] == C5_PILOT_OUTPUT
-        and root == PILOT_C4
-        and root == root.resolve()
-    )
-
-
-def _pilot_handoff(config: Mapping[str, Any], stage: str, root: Path) -> bool:
-    return (
-        stage == "C2"
-        and config.get("experiment") == "r19_pilot"
-        and config["deployment"]["output_root"]
-        == "/workspace/artifacts/r19_pilot_quota_refill"
-        and root == PILOT_C1
-        and root.resolve() == root
-    )
-
-
 def preceding_checkpoint(config: Mapping[str, Any], stage: str, root: Path) -> tuple[str, int]:
     """Resolve the immediate predecessor within this run, without requiring its files yet."""
     if stage not in {"C2", "C3", "C4", "C5", "C6"}:
         raise ValueError("cross-stage initialization requires C2-C6")
     previous = "C" + str(int(stage[1:]) - 1)
     expected = Path(config["deployment"]["output_root"]) / previous / "checkpoints"
-    if not (
-        _pilot_handoff(config, stage, root)
-        or _c2_handoff(config, stage, root)
-        or _c4_handoff(config, stage, root)
-        or _c5_handoff(config, stage, root)
-    ) and (not root.is_absolute() or root.resolve() != expected.resolve()):
+    if not root.is_absolute() or root.resolve() != expected.resolve():
         raise ValueError(
             "initialization requires this run's immediately preceding stage checkpoint"
         )
@@ -224,40 +151,6 @@ def verify_preceding_checkpoint(
             or (root / "latest_checkpointed_iteration.txt").read_text().strip() != "99"
         ):
             raise ValueError("formal C2 NA-repair handoff identity mismatch")
-        return verify_checkpoint(store, root, update)
-    if _c5_handoff(config, stage, root):
-        if (
-            digest(manifest) != PILOT_C5_MANIFEST
-            or digest(store.read(f"checkpoints/{update}.json")) != PILOT_C5_RECEIPT
-            or manifest["engine_provider_hash"] != digest(provider)
-            or (root / "latest_checkpointed_iteration.txt").read_text().strip() != str(update)
-        ):
-            raise ValueError("pilot C5 handoff identity mismatch")
-        return verify_checkpoint(store, root, update)
-    if _c4_handoff(config, stage, root):
-        if (
-            digest(manifest) != PILOT_C4_MANIFEST
-            or manifest["engine_provider_hash"] != digest(provider)
-            or digest(store.read(f"checkpoints/{update}.json")) != PILOT_C4_RECEIPT
-            or (root / "latest_checkpointed_iteration.txt").read_text().strip() != str(update)
-        ):
-            raise ValueError("pilot C4 handoff identity mismatch")
-        return verify_checkpoint(store, root, update)
-    if _c2_handoff(config, stage, root):
-        if (
-            digest(manifest) != PILOT_C2_MANIFEST
-            or digest(store.read(f"checkpoints/{update}.json")) != PILOT_C2_RECEIPT
-            or (root / "latest_checkpointed_iteration.txt").read_text().strip() != str(update)
-        ):
-            raise ValueError("pilot C2 handoff identity mismatch")
-        return verify_checkpoint(store, root, update)
-    if _pilot_handoff(config, stage, root):
-        if (
-            digest(manifest) != PILOT_C1_MANIFEST
-            or manifest["engine_provider_hash"] != digest(provider)
-            or digest(store.read(f"checkpoints/{update}.json")) != PILOT_C1_RECEIPT
-        ):
-            raise ValueError("pilot C1 handoff identity mismatch")
         return verify_checkpoint(store, root, update)
     expected = {
         "stage": previous,
