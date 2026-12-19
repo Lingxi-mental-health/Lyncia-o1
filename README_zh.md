@@ -10,7 +10,8 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11+-0084FF?style=flat-square&logo=python&logoColor=white" />
   <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" />
   <img alt="OpenAI-Compatible" src="https://img.shields.io/badge/OpenAI-Compatible-412991?style=flat-square&logo=openai&logoColor=white" />
-  <a href="https://huggingface.co/"><img alt="Weights" src="https://img.shields.io/badge/🤗%20Weights-coming%20soon-FFD21E?style=flat-square" /></a>
+  <a href="https://huggingface.co/Lyncia/lyncia-o1"><img alt="Hugging Face model" src="https://img.shields.io/badge/Hugging%20Face-Lyncia--o1-FFD21E?style=flat-square&amp;logo=huggingface" /></a>
+  <a href="https://arxiv.org/abs/2612.27068"><img alt="arXiv 2612.27068" src="https://img.shields.io/badge/arXiv-2612.27068-B31B1B?style=flat-square&amp;logo=arxiv" /></a>
 </p>
 
 <p>
@@ -167,3 +168,21 @@ DR Tulu rubric 演化只用于 C6 的第 101–200 步。
 | PsychEval 案例语料（训练） | 341 例 | 43 bt / 148 cbt / 50 het / 50 pdt / 50 pmt |
 | SFT 训练 / 验证 | 81,110 / 9,454 条 | 364 / 42 例 |
 | RL 训练 / 验证（C1–C5） | 2,287 / 261 个切片 | 302 / 34 例 |
+
+## 📚 引用
+
+[Lyncia-o1: Learning Multi-Session Counseling through Interactive Reinforcement Learning](https://arxiv.org/abs/2612.27068)
+
+```bibtex
+@misc{xu2026lynciao1,
+  title         = {{Lyncia-o1}: Learning Multi-Session Counseling through Interactive Reinforcement Learning},
+  author        = {Shihao Xu and Weiling Chen and Zhenlin Zhang and Xinying Zhang and
+                   Mingcong Zuo and He Hu and Yuqi Zhang and Yuting Yan and
+                   Haiyang Geng and Dongjie Tao and Minghao Wang},
+  year          = {2026},
+  eprint        = {2612.27068},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2612.27068}
+}
+```
