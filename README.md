@@ -57,7 +57,7 @@ Lyncia-o1/
 ├── training/                        # R19 training harness (released checkpoint: C6-S199)
 │   ├── harness_rl/                  #   curriculum, rewards, DR Tulu, rollout, launch entry
 │   ├── patient/                     #   simulated client (patient_agent_v2_pro)
-│   ├── rubrics/ prompts/ recipes/   #   rubric library, templates, formal recipe r19.json
+│   ├── prompts/ recipes/            #   templates and formal recipe r19.json
 │   ├── patches/relax/               #   engine patch + R19 hooks for Relax
 │   ├── third_party/Relax/           #   submodule: github.com/redai-studio/Relax
 │   ├── scripts/                     #   setup_relax.sh, preflight, launch scripts
@@ -137,6 +137,8 @@ python -m data_synthesis.sft_postprocess --config <config.json> --output runs/<r
 ### Training
 
 The released checkpoint is **R19, stage C6, update 199 (S199)**.
+
+**Required training assets.** This release excludes the v1–v7 rubrics, shared scoring prompts and calibration files. Before running the R19 dry-run or training, provide the matching bundle under `training/rubrics/` as described in the [training guide](training/README.md#offline-setup).
 
 ```bash
 cd training

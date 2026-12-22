@@ -19,7 +19,6 @@ training/
 │   ├── rubric_evo/             #   DR Tulu rubric-evolution core
 │   └── agent/relax_app.py      #   Relax agentic process contract
 ├── patient/                    # simulated client (patient_agent_v2_pro) and its minimal deps
-├── rubrics/v7/                 # rubric library and judge calibration profile
 ├── prompts/                    # counselor / summary / profile templates
 ├── recipes/r19.json            # formal recipe (r19-train/11)
 ├── scripts/
@@ -49,6 +48,13 @@ training/
   the last update of C6.**
 
 ## Offline setup
+
+The release and its Python packages exclude the v1–v7 rubric bundle. To run R19,
+the offline smoke test or the full training test suite, supply an authorized copy
+matching the recipe at `training/rubrics/` in your local checkout. Keep the original
+directory structure, including shared rules, prompts and the v7 calibration profile.
+The editable install reads these files from the checkout. Keep them out of Git.
+Without the bundle, R19 stops before launch. The original fingerprint checks still apply.
 
 Run these commands in `training/` from a Git checkout with Python 3.11 and uv.
 No credentials are needed. The first sync downloads the locked dependencies.

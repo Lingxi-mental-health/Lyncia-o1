@@ -20,7 +20,7 @@ exclude = ["**/.env", "**/*.local.json", "**/__pycache__/**", "**/*.pyc"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/harness_rl/**/*.py", "/harness_rl/workspace/recipes/*.json", "/patient/**/*.py", "/recipes/r19.json",
-  "/rubrics/**/*.json", "/rubrics/**/*.txt", "/rubrics/**/*.md", "/prompts/**/*.jinja2",
+  "/prompts/**/*.jinja2",
   "/patches/relax", "/artifacts/atomic_id2desc.json", "/artifacts/atomic_skill_map.json",
   "/scripts/*.py", "/scripts/*.sh", "/tests/*.py",
   "/exp/*/scripts/*.py", "/exp/*/scripts/*.sh", "/exp/*/*.py", "/exp/*/*.sh",
@@ -34,7 +34,7 @@ include = [
   "/scripts/*.py", "/scripts/*.sh", "/exp/*/scripts/*.py", "/exp/*/scripts/*.sh",
   "/exp/*/*.py", "/exp/*/*.sh", "/exp/*/handoff*.json", "/bin/wandb_config_env.py",
   "/THIRD_PARTY.md", "/patches/relax/LICENSE",
-  "/rubrics/**/*.json", "/rubrics/**/*.txt", "/prompts/**/*.jinja2",
+  "/prompts/**/*.jinja2",
 ]
 
 [tool.hatch.build.targets.wheel.force-include]

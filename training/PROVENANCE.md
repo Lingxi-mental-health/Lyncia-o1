@@ -19,9 +19,10 @@ C6-S199 is the last zero-based update. DR Tulu starts at C6 index 100.
   The original training implementation hash started with `0d1687dbc629b73d`.
   The current full digest is in `patient_reward.implementation_sha256` in `recipes/r19.json`.
   Changing this digest alone does not establish behavioral equivalence.
-- The v5 crisis prompt was moved without changing its contents. The v6 metric index
-  keeps only item identifiers and scale membership. Historical evaluation source
-  snapshots, product services and Emotion Gold preparation scripts are excluded.
-  The v7 scoring definitions and calibration profile are retained.
+- This release excludes all v1–v7 rubric assets, including the v5 crisis prompt,
+  v6 metric index, v7 calibration profile and shared scoring rules. The recipe
+  retains its original references and hashes for use with a separately supplied bundle.
+  Historical evaluation source snapshots, product services and Emotion Gold
+  preparation scripts are also excluded.
 - The repository provides offline tests. No GPU result or external service
   acceptance is implied by a dry-run or by a successful package build.

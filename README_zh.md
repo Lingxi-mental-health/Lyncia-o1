@@ -55,7 +55,7 @@ Lyncia-o1/
 ├── training/                        # R19 训练代码（发布 checkpoint：C6-S199）
 │   ├── harness_rl/                  #   课程、奖励、DR Tulu、rollout、启动入口
 │   ├── patient/                     #   模拟来访者（patient_agent_v2_pro）
-│   ├── rubrics/ prompts/ recipes/   #   rubric 题库、模板、正式配方 r19.json
+│   ├── prompts/ recipes/            #   模板和正式配方 r19.json
 │   ├── patches/relax/               #   Relax 引擎补丁与 R19 钩子
 │   ├── third_party/Relax/           #   submodule：github.com/redai-studio/Relax
 │   ├── scripts/                     #   setup_relax.sh、preflight、启动脚本
@@ -131,6 +131,8 @@ python -m data_synthesis.sft_postprocess --config <config.json> --output runs/<r
 ### 模型训练
 
 发布的 checkpoint 是 **R19 的 C6 阶段第 199 步（S199）**。
+
+**训练前置条件**  本次发布不包含 v1–v7 评分题库、共享评分提示词和校准文件。运行 R19 预检或训练前，请按[训练说明](training/README.md#offline-setup)将配套资源放入 `training/rubrics/`。
 
 ```bash
 cd training

@@ -10,6 +10,9 @@ import sys
 
 import pytest
 
+if not (Path(__file__).resolve().parents[1] / "rubrics").exists():
+    pytest.skip("requires the external training/rubrics bundle", allow_module_level=True)
+
 from harness_rl import r19_train as train
 from harness_rl.data.course_states import CourseState
 from harness_rl.r18_history import prepare_history
