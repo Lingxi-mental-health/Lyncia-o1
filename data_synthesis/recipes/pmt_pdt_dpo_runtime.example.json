@@ -1,0 +1,7 @@
+{
+  "native_python": null,
+  "s299_base_url": null,
+  "s299_served_model": null,
+  "s299_key_env": "S299_API_KEY",
+  "openrouter_key_env": "OPENROUTER_API_KEY"
+}

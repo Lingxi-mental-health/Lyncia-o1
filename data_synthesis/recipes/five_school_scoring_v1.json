@@ -1,0 +1,88 @@
+{
+  "schema_version": "counselor.five-school-scoring/v1",
+  "admission_policy": "five-school-ab/v1",
+  "judge_model": "google/gemini-3-flash-preview",
+  "schools": {
+    "bt": {
+      "rubric_version": "bt-cbt-het-turn-preference/v1",
+      "scale": [
+        1,
+        5
+      ],
+      "criteria": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6"
+      ],
+      "prompt_sha256": "969fd5c5b4b8661612ef985235b93dd90712d00c42fdfcc7f47d7697394b4c20"
+    },
+    "cbt": {
+      "rubric_version": "bt-cbt-het-turn-preference/v1",
+      "scale": [
+        0,
+        6
+      ],
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "prompt_sha256": "969fd5c5b4b8661612ef985235b93dd90712d00c42fdfcc7f47d7697394b4c20"
+    },
+    "het": {
+      "rubric_version": "bt-cbt-het-turn-preference/v1",
+      "scale": [
+        1,
+        7
+      ],
+      "criteria": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ],
+      "prompt_sha256": "969fd5c5b4b8661612ef985235b93dd90712d00c42fdfcc7f47d7697394b4c20"
+    },
+    "pdt": {
+      "rubric_version": "pmt-pdt-turn-preference/v0.3",
+      "scale": [
+        0,
+        6
+      ],
+      "criteria": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7"
+      ],
+      "prompt_sha256": "a66c12607347742e2c4884833b050807c575b8be1e4f5503aa728c7b375b37fd"
+    },
+    "pmt": {
+      "rubric_version": "pmt-pdt-turn-preference/v0.3",
+      "scale": [
+        1,
+        5
+      ],
+      "criteria": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "prompt_sha256": "a66c12607347742e2c4884833b050807c575b8be1e4f5503aa728c7b375b37fd"
+    }
+  }
+}

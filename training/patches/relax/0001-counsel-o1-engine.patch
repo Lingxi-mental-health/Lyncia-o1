@@ -1,0 +1,1564 @@
+diff --git a/relax/agentic/pipeline/prepare.py b/relax/agentic/pipeline/prepare.py
+index 9089ecbe..46177993 100644
+--- a/relax/agentic/pipeline/prepare.py
++++ b/relax/agentic/pipeline/prepare.py
+@@ -41,6 +41,7 @@ class PrepareGroupState:
+     request_group: list[Any]
+     request_handles: list[PrepareRequestHandle]
+     status: str = "warming"
++    deferred_start: bool = False
+ 
+ 
+ @dataclass(frozen=True)
+@@ -576,7 +577,12 @@ class PrepareDomain:
+                 return
+             for group_state in group_states:
+                 self.prepare_groups_by_id[group_state.group_id] = group_state
+-                self.warming_group_ids.append(group_state.group_id)
++                if group_state.deferred_start:
++                    # 训练预取只注册会话；进程要等 admission 后启动，因此无需等首个 HTTP 请求。
++                    group_state.status = "ready"
++                    self.ready_group_ids.append(group_state.group_id)
++                else:
++                    self.warming_group_ids.append(group_state.group_id)
+             self._log_pool_state(
+                 "launch_prepare_group",
+                 level="debug",
+diff --git a/relax/agentic/pipeline/reward.py b/relax/agentic/pipeline/reward.py
+index c88a1eda..fbeec485 100644
+--- a/relax/agentic/pipeline/reward.py
++++ b/relax/agentic/pipeline/reward.py
+@@ -11,6 +11,7 @@ from typing import Any, Callable
+ 
+ from relax.agentic.pipeline import ExportMode, GroupKey, PendingExportUnit, SampleKey, sample_group_key, sample_key
+ from relax.agentic.profile import mark_metadata_agentic_event
++from relax.agentic.tail_trace import emit_tail
+ from relax.utils.misc import load_function
+ 
+ 
+@@ -221,6 +222,13 @@ class RewardDomain:
+                     )
+                     self._waiting_groups[group_wait_key] = waiting_group
+                 pending_units = record["pending_units"]
++                emit_tail(
++                    "session_materialized",
++                    key=group_wait_key,
++                    group=[unit.sample for unit in pending_units],
++                    slot_idx=record["slot_idx"],
++                    expected_sessions=record["expected_count"],
++                )
+                 waiting_group.add_slot(
+                     slot_idx=record["slot_idx"],
+                     units=pending_units,
+@@ -380,6 +388,7 @@ class RewardDomain:
+                 group = await self._run_custom_advantage(waiting_group)
+                 if group is None:
+                     group = waiting_group.materialized_group()
++                    emit_tail("group_discarded", key=key, group=group, reason="custom_advantage_drop")
+                     self._drop_scored_progress_for_group(group)
+                     self._release_group_sample_reward_cache(group)
+                     dropped_keys.append(key)
+@@ -420,11 +429,13 @@ class RewardDomain:
+         for sample in group:
+             mark_metadata_agentic_event(sample.metadata, "group_finalize_start_at", group_finalize_started_at)
+         if self.group_filter is not None and not self.group_filter(group):
++            emit_tail("group_discarded", key=key, group=group, reason="group_filter")
+             for sample in group:
+                 mark_metadata_agentic_event(sample.metadata, "group_finalize_end_at")
+             self._drop_scored_progress_for_group(group)
+             self._release_group_sample_reward_cache(group)
+             return
++        emit_tail("group_ready", key=key, group=group)
+         self._ready_dispatches.append((key, group))
+         group_finalize_ended_at = time.time()
+         for sample in group:
+@@ -468,9 +479,11 @@ class RewardDomain:
+     def drop_completed_groups(self) -> int:
+         dropped_groups = 0
+         while self._ready_dispatches:
+-            self._ready_dispatches.popleft()
++            key, group = self._ready_dispatches.popleft()
++            emit_tail("group_discarded", key=key, group=group, reason="reward_ready_drop")
+             dropped_groups += 1
+         for key, completed_group in list(self._completed_group_results.items()):
++            emit_tail("group_discarded", key=key, group=completed_group, reason="reward_completed_drop")
+             self._completed_group_results.pop(key, None)
+             self._release_group_sample_reward_cache(completed_group)
+             dropped_groups += 1
+@@ -481,6 +494,13 @@ class RewardDomain:
+         cancelled_tasks = self._cancel_inflight_group_tasks()
+         dropped_groups += len(cancelled_tasks)
+         for key, waiting_group in list(self._waiting_groups.items()):
++            emit_tail(
++                "group_discarded",
++                key=key,
++                group=waiting_group.materialized_group(),
++                expected_sessions=waiting_group.expected_count,
++                reason="reward_resident_drop",
++            )
+             self._waiting_groups.pop(key, None)
+             materialized_group = waiting_group.materialized_group()
+             self._drop_scored_progress_for_group(materialized_group)
+diff --git a/relax/agentic/pipeline/runtime.py b/relax/agentic/pipeline/runtime.py
+index bf0324a3..a749f13d 100644
+--- a/relax/agentic/pipeline/runtime.py
++++ b/relax/agentic/pipeline/runtime.py
+@@ -49,6 +49,7 @@ from relax.agentic.session.state import (
+     normalize_template_kwargs,
+     normalize_tools,
+ )
++from relax.agentic.tail_trace import emit_tail
+ from relax.utils.http_utils import post
+ from relax.utils.logging_utils import get_logger
+ from relax.utils.multimodal.config import MultimodalConfig
+@@ -525,16 +526,20 @@ class ManagedSessionRunner:
+         self._timeout_tasks_by_handle: dict[str, asyncio.Task] = {}
+         self._timeout_active_handles: set[str] = set()
+         self._timed_out_session_handles: set[str] = set()
++        self._start_events_by_handle: dict[str, asyncio.Event] = {}
+ 
+     async def submit_sessions(
+         self,
+         spec_payload: dict[str, Any],
+         session_input_payloads: list[dict[str, Any]],
++        *,
++        defer_start: bool = False,
+     ) -> list[str]:
+         return [
+             self._submit_session_task(
+                 spec_payload=spec_payload,
+                 session_input_payload=session_input_payload,
++                defer_start=defer_start,
+             )
+             for session_input_payload in session_input_payloads
+         ]
+@@ -544,9 +549,12 @@ class ManagedSessionRunner:
+         *,
+         spec_payload: dict[str, Any],
+         session_input_payload: dict[str, Any],
++        defer_start: bool = False,
+     ) -> str:
+         session_handle = uuid4().hex
+         session_id = session_input_payload["session_id"]
++        if defer_start:
++            self._start_events_by_handle[session_handle] = asyncio.Event()
+         task = asyncio.create_task(
+             self._run_session(
+                 session_handle=session_handle,
+@@ -560,6 +568,21 @@ class ManagedSessionRunner:
+         self._timeout_remaining_s_by_handle[session_handle] = float(spec_payload["timeout_s"])
+         return session_handle
+ 
++    async def start_sessions(self, *, session_handles: list[str]) -> int:
++        handles = list(dict.fromkeys(session_handles))
++        for handle in handles:
++            if handle not in self._tasks_by_handle:
++                raise KeyError(f"Unknown managed session handle: {handle}")
++        started = 0
++        for handle in handles:
++            event = self._start_events_by_handle.get(handle)
++            if event is not None and not event.is_set():
++                if self._tasks_by_handle[handle].done():
++                    raise RuntimeError(f"Deferred managed session ended before admission: {handle}")
++                event.set()
++                started += 1
++        return started
++
+     def _start_session_timeout_clock(self, session_handle: str) -> None:
+         if session_handle not in self._timeout_active_handles:
+             return
+@@ -749,6 +772,10 @@ class ManagedSessionRunner:
+ 
+         try:
+             try:
++                start_event = self._start_events_by_handle.get(session_handle)
++                if start_event is not None:
++                    # 在启动进程前等待名额，避免 agent 自己的 HTTP 超时在预取/评估期间计时。
++                    await start_event.wait()
+                 result_payload = await execute_managed_session_input(
+                     spec=_managed_spec_from_payload(spec_payload),
+                     session_input=_session_input_from_payload(session_input_payload),
+@@ -797,6 +824,7 @@ class ManagedSessionRunner:
+                 mark_agentic_event(profile, "managed_launch_queue_enter_at", launch_permit_wait_started_at)
+             return result_payload
+         finally:
++            self._start_events_by_handle.pop(session_handle, None)
+             self._clear_session_timeout_clock(session_handle)
+             if not released:
+                 _release_permit()
+@@ -895,6 +923,7 @@ class ManagedSessionRunner:
+         try:
+             return await task
+         finally:
++            self._start_events_by_handle.pop(session_handle, None)
+             self._tasks_by_handle.pop(session_handle, None)
+             self._session_id_by_handle.pop(session_handle, None)
+ 
+@@ -917,6 +946,11 @@ class ManagedSessionRunner:
+         if not unique_handles:
+             return 0
+         tasks = [self._tasks_by_handle[session_handle] for session_handle in unique_handles]
++        for session_handle in unique_handles:
++            start_event = self._start_events_by_handle.get(session_handle)
++            if start_event is not None and not start_event.is_set():
++                # 未放行的会话永远不会自行结束；异常清理即使不带信号也必须取消等待。
++                self._tasks_by_handle[session_handle].cancel()
+         launcher_handles_by_session_handle = {
+             session_handle: self._launcher_handle_by_session_handle.get(session_handle)
+             for session_handle in unique_handles
+@@ -963,6 +997,7 @@ class ManagedSessionRunner:
+             self._clear_session_timeout_clock(session_handle)
+         await asyncio.gather(*tasks, return_exceptions=True)
+         for session_handle in unique_handles:
++            self._start_events_by_handle.pop(session_handle, None)
+             self._tasks_by_handle.pop(session_handle, None)
+             self._session_id_by_handle.pop(session_handle, None)
+         if self._completed_session_handles:
+@@ -991,6 +1026,7 @@ class ManagedSessionRunner:
+             "available_launch_slots": available_launch_slots,
+             "active_session_count": len(self._active_session_ids),
+             "waiting_launch_count": len(self._waiting_launch_session_ids),
++            "waiting_admission_count": sum(not event.is_set() for event in self._start_events_by_handle.values()),
+             "timeout_active_session_count": len(self._timeout_active_handles),
+             "timeout_tracked_session_count": len(self._timeout_remaining_s_by_handle),
+             "timeout_triggered_session_count": len(self._timed_out_session_handles),
+@@ -1028,6 +1064,7 @@ class ManagedSessionRunner:
+         self._tasks_by_handle.clear()
+         self._session_id_by_handle.clear()
+         self._completed_session_handles.clear()
++        self._start_events_by_handle.clear()
+         for task in self._timeout_tasks_by_handle.values():
+             if not task.done():
+                 task.cancel()
+@@ -1186,7 +1223,9 @@ class ManagedSessionRunnerPool:
+             )
+         self._reserved_launch_slots = next_reserved_launch_slots
+ 
+-    def submit_sessions(self, *, spec: ManagedCommandAppSpec, session_inputs: list[SessionInput]) -> list[Any]:
++    def submit_sessions(
++        self, *, spec: ManagedCommandAppSpec, session_inputs: list[SessionInput], defer_start: bool = False
++    ) -> list[Any]:
+         if not session_inputs:
+             return []
+         spec_payload = _managed_spec_to_payload(spec)
+@@ -1200,7 +1239,7 @@ class ManagedSessionRunnerPool:
+         ref_to_runner_id: dict[Any, int] = {}
+         for runner_id, items in grouped_inputs.items():
+             payloads = [_session_input_to_payload(session_input) for _, session_input in items]
+-            ref = self._handles[runner_id].submit_sessions.remote(spec_payload, payloads)
++            ref = self._handles[runner_id].submit_sessions.remote(spec_payload, payloads, defer_start=defer_start)
+             refs.append(ref)
+             ref_to_runner_id[ref] = runner_id
+ 
+@@ -1226,6 +1265,17 @@ class ManagedSessionRunnerPool:
+     def collect_session_result_ref(self, handle: ManagedSessionHandle) -> Any:
+         return self._handles[handle.runner_id].collect_session.remote(session_handle=handle.session_handle)
+ 
++    def start_sessions(self, handles: list[ManagedSessionHandle]) -> list[Any]:
++        grouped_handles: dict[int, list[str]] = {}
++        for handle in dict.fromkeys(handles):
++            if handle.runner_id < 0 or handle.runner_id >= len(self._handles):
++                raise RuntimeError(f"Unknown managed session runner: {handle.runner_id}")
++            grouped_handles.setdefault(handle.runner_id, []).append(handle.session_handle)
++        return [
++            self._handles[runner_id].start_sessions.remote(session_handles=session_handles)
++            for runner_id, session_handles in grouped_handles.items()
++        ]
++
+     def set_session_timeouts_active(self, handles: list[ManagedSessionHandle], *, active: bool) -> list[Any]:
+         unique_handles: list[ManagedSessionHandle] = []
+         seen_handles: set[tuple[int, str]] = set()
+@@ -1776,6 +1826,13 @@ class RuntimeDomain:
+                 admission_rollout_id=dispatch_context.rollout_id,
+             )
+             self.runtime_groups_by_key[dispatch_context.group_key] = group
++            emit_tail(
++                "group_admitted",
++                key=dispatch_context.group_key,
++                admission_rollout_id=dispatch_context.rollout_id,
++                rollout_mode=self._rollout_mode,
++                expected_sessions=dispatch_context.expected_count,
++            )
+         if group.expected_count != dispatch_context.expected_count:
+             raise RuntimeError(
+                 "RuntimeDomain resident group expected_count changed: "
+@@ -1916,6 +1973,7 @@ class RuntimeDomain:
+         slot.materialization_task.add_done_callback(lambda _task: self._output_ready_event.set())
+ 
+     async def _drop_runtime_group_resources(self, *, group_key: GroupKey) -> None:
++        emit_tail("group_discarded", key=group_key, rollout_id=self.rollout_id, reason="runtime_drop")
+         self._discarded_group_keys.add(group_key)
+         dropped_slots = self._drop_runtime_group_slots(group_key=group_key)
+         self._drop_materialized_group_state(group_key=group_key)
+@@ -2751,10 +2809,17 @@ class RuntimeDomain:
+             raise RuntimeError(
+                 f"RuntimeDomain execution batch has no leased requests for {leased_group_count} leased groups."
+             )
++        deferred_handles = [
++            handle.managed_session_handle
++            for group in batch_input.leased_group_states
++            if group.deferred_start
++            for handle in group.request_handles
++        ]
+         activation_counts = await self._activate_leased_group_sessions(batch_input)
+         activated_sessions = activation_counts.get("activated_sessions") or 0
+         started_sessions = activation_counts.get("started_sessions") or 0
+-        if activated_sessions != leased_request_count or started_sessions != leased_request_count:
++        expected_started_sessions = leased_request_count - len(deferred_handles)
++        if activated_sessions != leased_request_count or started_sessions != expected_started_sessions:
+             raise RuntimeError(
+                 "RuntimeDomain activation did not take ownership of every leased request: "
+                 f"leased_requests={leased_request_count}, activated_sessions={activated_sessions}, "
+@@ -2762,6 +2827,17 @@ class RuntimeDomain:
+             )
+         managed_session_handles = self._admit_runtime_slots(batch_input)
+         await self._set_managed_session_timeouts_active(managed_session_handles, active=True)
++        if deferred_handles:
++            refs = self._session_runner_pool.start_sessions(deferred_handles)
++            results = await asyncio.gather(
++                *(_resolve_object_async(ref, executor=self._runtime_resources.compiler.cpu_executor) for ref in refs),
++                return_exceptions=True,
++            )
++            failures = [result for result in results if isinstance(result, BaseException)]
++            if failures:
++                raise RuntimeError("Failed to start admitted managed sessions.") from failures[0]
++            if sum(results) != len(deferred_handles):
++                raise RuntimeError("Not all admitted managed sessions were started.")
+         logger.info(
+             "Agentic step admission rollout=%s leased_groups=%s activated_sessions=%s started_sessions=%s resident_slots=%s",
+             batch_input.rollout_id,
+@@ -2931,6 +3007,7 @@ class RuntimeDomain:
+             managed_session_handles = runner_pool.submit_sessions(
+                 spec=self._managed_app_spec_for_launch(),
+                 session_inputs=session_inputs,
++                defer_start=self.scope_id == "train",
+             )
+             if len(managed_session_handles) != len(submission_records):
+                 raise RuntimeError(
+@@ -2958,6 +3035,7 @@ class RuntimeDomain:
+                     request_group=group_record["request_group"],
+                     request_handles=request_handles,
+                     status="warming",
++                    deferred_start=self.scope_id == "train",
+                 )
+                 for group_record, request_handles in zip(group_records, request_handles_by_group, strict=True)
+             ]
+diff --git a/relax/agentic/pipeline/transfer.py b/relax/agentic/pipeline/transfer.py
+index e10bfca4..ec4b3150 100644
+--- a/relax/agentic/pipeline/transfer.py
++++ b/relax/agentic/pipeline/transfer.py
+@@ -12,6 +12,7 @@ from relax.agentic.profile import (
+     mark_sample_agentic_event,
+     mark_sample_agentic_event_once,
+ )
++from relax.agentic.tail_trace import emit_tail
+ from relax.engine.rollout.base_types import RolloutFnTrainOutput
+ from relax.utils.logging_utils import get_logger
+ 
+@@ -96,6 +97,8 @@ class TransferDomain:
+         self._reset_step_partition_state()
+ 
+     def _reset_step_partition_state(self) -> None:
++        self._step_open_clock = time.monotonic()
++        self._current_commit_seconds: dict[int, float] = {}
+         self._step_output_groups: list[list] = []
+         self._previous_partition_quota = 0
+         self._current_partition_quota = self.rollout_batch_size
+@@ -119,6 +122,7 @@ class TransferDomain:
+             )
+         self.rollout_id = rollout_id
+         self._reset_step_partition_state()
++        emit_tail("step_open", rollout_id=rollout_id)
+ 
+     def _reap_completed_transfer_tasks(self) -> None:
+         if not self._transfer_tasks:
+@@ -236,6 +240,20 @@ class TransferDomain:
+         self._current_partition_quota = current_partition_quota
+ 
+     def close_output_window(self) -> None:
++        if not self._output_window_closed:
++            times = self._current_commit_seconds
++            emit_tail(
++                "step_close",
++                rollout_id=self.rollout_id,
++                current_quota=self._current_partition_quota,
++                committed_current=self._committed_current_group_count,
++                committed_previous=self._committed_previous_group_count,
++                current_commit_seconds=times,
++                tail_20_to_24_seconds=(times[24] - times[20] if 20 in times and 24 in times else None),
++                tail_23_to_24_seconds=(times[24] - times[23] if 23 in times and 24 in times else None),
++            )
++            for group in self.ready_group_buffer:
++                emit_tail("group_retained", group=group, rollout_id=self.rollout_id, reason="ready_for_next_step")
+         if self.ready_group_buffer:
+             logger.info(
+                 "Agentic transfer closing output window with resident ready groups preserved for next step: "
+@@ -289,11 +307,15 @@ class TransferDomain:
+         if not self.ready_group_buffer:
+             return 0
+         dropped_count = len(self.ready_group_buffer)
++        for group in self.ready_group_buffer:
++            emit_tail("group_discarded", group=group, rollout_id=self.rollout_id, reason="transfer_ready_drop")
+         self.ready_group_buffer.clear()
+         return dropped_count
+ 
+     async def discard_pending_transfers(self) -> tuple[int, int]:
+         dropped_buffer_groups = len(self._transfer_buffer)
++        for group in self._transfer_buffer:
++            emit_tail("group_discarded", group=group, rollout_id=self.rollout_id, reason="transfer_buffer_drop")
+         self._transfer_buffer.clear()
+         tasks = list(self._transfer_tasks)
+         self._transfer_tasks.clear()
+@@ -323,12 +345,27 @@ class TransferDomain:
+                 f"quota={self._current_partition_quota}, committed={next_current_count}."
+             )
+         for group in self.ready_group_buffer:
++            elapsed = time.monotonic() - self._step_open_clock
+             if next_previous_count < self._previous_partition_quota:
+                 next_previous_count += 1
++                partition = "previous"
++                rank = next_previous_count
+             elif next_current_count < self._current_partition_quota:
+                 next_current_count += 1
++                partition = "current"
++                rank = next_current_count
++                self._current_commit_seconds[rank] = elapsed
+             else:
+                 break
++            emit_tail(
++                "group_committed",
++                group=group,
++                rollout_id=self.rollout_id,
++                partition=partition,
++                partition_rollout_id=self.rollout_id - (partition == "previous"),
++                rank=rank,
++                step_elapsed_seconds=elapsed,
++            )
+             released_groups.append(group)
+         if not released_groups:
+             return [], 0
+diff --git a/relax/agentic/rollout.py b/relax/agentic/rollout.py
+index 622fa5eb..66037a2a 100644
+--- a/relax/agentic/rollout.py
++++ b/relax/agentic/rollout.py
+@@ -218,6 +218,10 @@ class AgenticResidentPipeline:
+         # many groups into its previous partition. 0 before the first step / when a step
+         # fully met its target. Only meaningful under fully_async.
+         self._last_step_current_deficit = 0
++        # Only built-in sources expose the coverage journal. Custom sources keep
++        # their existing checkpoint contract.
++        self._source_coverage_enabled = False
++        self._source_group_indices: dict[int, set[int]] = {}
+ 
+     def _dataflow_lock(self) -> asyncio.Lock:
+         lock = self.resident_dataflow_lock
+@@ -335,6 +339,10 @@ class AgenticResidentPipeline:
+             self._step_get_samples_times.append(time.monotonic() - self._step_get_samples_wait_started_at)
+             self._step_get_samples_wait_started_at = None
+         admitted_batch_groups = await runtime_domain.start_batch(batch_input=batch_input)
++        if self._source_coverage_enabled:
++            for state in batch_input.leased_group_states:
++                group = state.sample_group
++                self._source_group_indices[group[0].group_index] = {sample.index for sample in group}
+         if admitted_batch_groups <= 0:
+             raise RuntimeError("RuntimeDomain accepted an admission batch without owning any groups.")
+         return True
+@@ -505,6 +513,15 @@ class AgenticResidentPipeline:
+         data_system_client,
+     ) -> None:
+         pool_target_group_count = args.agentic_prepare_pool_size or args.over_sampling_batch_size
++        self._source_coverage_enabled = bool(
++            getattr(args, "rollout_global_dataset", False)
++            and getattr(args, "save", None) is not None
++            and getattr(args, "data_source_path", None)
++            in {
++                "relax.engine.rollout.data_source.RolloutDataSource",
++                "relax.engine.rollout.data_source.RolloutDataSourceWithBuffer",
++            }
++        )
+         async with self._dataflow_lock():
+             prepare_domain = self.prepare_domain
+             if prepare_domain is None:
+@@ -912,6 +929,35 @@ class AgenticResidentPipeline:
+                     cancelled_transfer_tasks,
+                 )
+ 
++    async def _complete_source_groups(self, rollout_id: int) -> None:
++        """Confirm decisions after successful transfers and normal tail
++        disposal.
++
++        Inputs still resident in any domain (including interrupted sessions)
++        are replayable. Failed preparation before admission is conservatively
++        retried. Error/shutdown cleanup never calls this method.
++        """
++        if not self._source_coverage_enabled:
++            return
++        live_keys = (
++            self.runtime_domain.resident_group_keys()
++            | self.reward_domain.resident_group_keys()
++            | self.transfer_domain.resident_group_keys()
++        )
++        live_indices = {sample_key[1] for key in live_keys for sample_key in key}
++        known_indices = set().union(*self._source_group_indices.values()) if self._source_group_indices else set()
++        if not live_indices.issubset(known_indices):
++            raise RuntimeError("Resident group has no registered source identity; refusing coverage acknowledgement")
++        completed = [
++            index
++            for index, sample_indices in self._source_group_indices.items()
++            if not sample_indices.intersection(live_indices)
++        ]
++        if completed:
++            await self.prepare_domain.data_source.complete_groups.remote(completed, rollout_id)
++            for index in completed:
++                del self._source_group_indices[index]
++
+     async def close_step(
+         self,
+         *,
+@@ -959,6 +1005,7 @@ class AgenticResidentPipeline:
+             await self._discard_resident_tail()
+         await self.runtime_domain.trim_agentic_session_shards(reason=f"close_step_{step_handle.rollout_id}")
+         async with self._dataflow_lock():
++            await self._complete_source_groups(step_handle.rollout_id)
+             accounting_end_snapshot = self._compact_accounting_snapshot(step_handle, phase="accounting_end")
+         runtime_snapshot = self.runtime_domain.debug_snapshot()
+         return _AgenticClosedStep(
+diff --git a/relax/agentic/session/service.py b/relax/agentic/session/service.py
+index 12f0fcda..163d8bd7 100644
+--- a/relax/agentic/session/service.py
++++ b/relax/agentic/session/service.py
+@@ -420,13 +420,16 @@ def _normalized_chat_request(payload: dict[str, Any]) -> dict[str, Any]:
+         fail("functions are not supported", param="functions")
+     if "function_call" in payload and payload["function_call"] not in (None, "none"):
+         fail("function_call is not supported", param="function_call")
++    for token_param in ("max_tokens", "max_completion_tokens"):
++        value = payload.get(token_param)
++        if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and value > 0):
++            fail(f"{token_param} must be a positive integer", param=token_param)
++    max_tokens = payload.get("max_tokens")
+     max_completion_tokens = payload.get("max_completion_tokens")
+-    if max_completion_tokens is not None and not (
+-        isinstance(max_completion_tokens, int)
+-        and not isinstance(max_completion_tokens, bool)
+-        and max_completion_tokens > 0
+-    ):
+-        fail("max_completion_tokens must be a positive integer", param="max_completion_tokens")
++    if max_tokens is not None and max_completion_tokens is not None and max_tokens != max_completion_tokens:
++        fail("max_tokens and max_completion_tokens must match when both are provided", param="max_completion_tokens")
++    if max_completion_tokens is None:
++        max_completion_tokens = max_tokens
+ 
+     stop = payload.get("stop")
+     if (
+@@ -1131,6 +1134,18 @@ class AgenticSessionShard:
+                 return prefix_hash, messages[prefix_len:]
+         return forest.root_state_hash, messages
+ 
++    def _max_context_len(self) -> int | None:
++        # The serving limit also applies when no training/evaluation cap was set.
++        # Do not guess from tokenizer.model_max_length (often a sentinel value).
++        mode_limit = self.args.eval_max_context_len if self._evaluating > 0 else self.args.rollout_max_context_len
++        serving_limit = getattr(self.args, "sglang_context_length", None)
++        if serving_limit is not None:
++            # SGLang rejects input + max_new_tokens >= context_length, including equality.
++            # Only the serving cap is exclusive; a stricter rollout/eval cap stays inclusive.
++            serving_limit = max(0, int(serving_limit) - 1)
++        limits = [int(limit) for limit in (mode_limit, serving_limit) if limit is not None]
++        return min(limits) if limits else None
++
+     def _raise_if_observation_exceeds_context(
+         self,
+         *,
+@@ -1138,7 +1153,7 @@ class AgenticSessionShard:
+         parent_state_hash: str,
+         observation_rollout_tokens: list[int],
+     ) -> None:
+-        max_context_len = self.args.eval_max_context_len if self._evaluating > 0 else self.args.rollout_max_context_len
++        max_context_len = self._max_context_len()
+         if max_context_len is None:
+             return
+         prompt_tokens = forest.rollout_token_count(parent_state_hash) + len(observation_rollout_tokens)
+@@ -1275,7 +1290,7 @@ class AgenticSessionShard:
+     ) -> dict[str, Any]:
+         budgeted = dict(sampling_params)
+         current_context_tokens = forest.rollout_token_count(generation_parent_hash)
+-        max_context_len = self.args.eval_max_context_len if self._evaluating > 0 else self.args.rollout_max_context_len
++        max_context_len = self._max_context_len()
+         if max_context_len is not None:
+             context_budget = max(0, int(max_context_len) - current_context_tokens)
+             if "max_new_tokens" in budgeted:
+@@ -1518,9 +1533,7 @@ class AgenticSessionShard:
+                     record,
+                     ir.request_id,
+                     result=_openai_context_length_error_result(
+-                        max_context_len=self.args.eval_max_context_len
+-                        if self._evaluating > 0
+-                        else self.args.rollout_max_context_len,
++                        max_context_len=self._max_context_len(),
+                         prompt_tokens=len(ir.history_rollout_token_prefix) + len(ir.pending_rollout_token_delta),
+                     ),
+                 )
+@@ -1774,9 +1787,7 @@ class AgenticSessionShard:
+                     record,
+                     ir_id,
+                     result=_openai_context_length_error_result(
+-                        max_context_len=self.args.eval_max_context_len
+-                        if self._evaluating > 0
+-                        else self.args.rollout_max_context_len,
++                        max_context_len=self._max_context_len(),
+                         prompt_tokens=len(ir.history_rollout_token_prefix) + len(ir.pending_rollout_token_delta),
+                         requested_completion_tokens=ir.sampling_params.get("max_new_tokens"),
+                     ),
+@@ -2278,9 +2289,7 @@ class AgenticSessionShard:
+                         record,
+                         ir.request_id,
+                         result=_openai_context_length_error_result(
+-                            max_context_len=self.args.eval_max_context_len
+-                            if self._evaluating > 0
+-                            else self.args.rollout_max_context_len,
++                            max_context_len=self._max_context_len(),
+                             prompt_tokens=len(ir.history_rollout_token_prefix) + len(ir.pending_rollout_token_delta),
+                         ),
+                     )
+diff --git a/relax/agentic/tail_trace.py b/relax/agentic/tail_trace.py
+new file mode 100644
+index 00000000..43158b4d
+--- /dev/null
++++ b/relax/agentic/tail_trace.py
+@@ -0,0 +1,71 @@
++# Copyright (c) 2026 Relax Authors. All Rights Reserved.
++
++"""组尾部观测：只写结构化日志，不参与筛选、排序或奖励计算。"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import time
++from typing import Any
++
++from relax.utils.logging_utils import get_logger
++
++
++logger = get_logger(__name__)
++
++
++def group_identity(key: Any) -> str:
++    # 多个 export 属于同一条会谈；忽略 export 名称，按原始 session/index 去重。
++    members = sorted({(str(member[0]), str(member[1])) for member in key})
++    return hashlib.sha256(json.dumps(members).encode()).hexdigest()[:24]
++
++
++def sample_summary(sample: Any) -> dict[str, Any]:
++    metadata = sample.metadata if isinstance(sample.metadata, dict) else {}
++    trace = metadata.get("agentic_trace") or {}
++    timing_keys = {
++        "session_index",
++        "therapy",
++        "started_at",
++        "first_policy_response_at",
++        "first_policy_wait_seconds",
++        "dialogue_end_at",
++        "scoring_end_at",
++        "dialogue_seconds",
++        "scoring_tail_seconds",
++        "policy_seconds",
++        "patient_seconds",
++        "turns",
++        "ended_by",
++    }
++    # 只记录字段白名单，不能把 prompt、密钥或完整患者资料写进训练主日志。
++    sessions = [
++        {k: v for k, v in session.items() if k in timing_keys} for session in trace.get("harness_sessions", [])
++    ]
++    events = {k: v for k, v in trace.get("events", {}).items() if k.endswith("_at") and isinstance(v, (int, float))}
++    tokens = getattr(sample, "response_length", None)
++    return dict(
++        session_id=sample.session_id,
++        index=sample.index,
++        judge_trace_episode_id=metadata.get("judge_trace_episode_id"),
++        export_name=getattr(sample, "_agentic_export_name", None),
++        generated_tokens=tokens if isinstance(tokens, int) else None,
++        harness_sessions=sessions,
++        framework_events=events,
++    )
++
++
++def emit_tail(event: str, *, key: Any = None, group: Any = (), **fields: Any) -> None:
++    try:
++        row = dict(version=1, event=event, observed_at=time.time(), **fields)
++        if key is None and group:
++            key = [(sample.session_id, sample.index) for sample in group]
++        if key is not None:
++            row["group_id"] = group_identity(key)
++        if group:
++            row["samples"] = [sample_summary(sample) for sample in group]
++        logger.info("AgenticTail %s", json.dumps(row, ensure_ascii=False, allow_nan=False))
++    except Exception:
++        # 观测失败不能改变训练结果。
++        logger.warning("AgenticTail 记录失败；本条耗时数据缺失。")
+diff --git a/relax/backends/megatron/actor.py b/relax/backends/megatron/actor.py
+index 75143efa..efcac45b 100644
+--- a/relax/backends/megatron/actor.py
++++ b/relax/backends/megatron/actor.py
+@@ -1,6 +1,7 @@
+ # Copyright (c) 2026 Relax Authors. All Rights Reserved.
+ 
+ import logging
++import math
+ import os
+ import random
+ import socket
+@@ -552,9 +553,6 @@ class MegatronTrainRayActor(TrainRayActor):
+         is_sft = is_sft_mode(self.args)
+         has_rollout = getattr(self, "rollout_manager", None) is not None
+ 
+-        if not is_sft and dist.get_rank() != 0:
+-            return
+-
+         if is_sft:
+             should_run_eval = should_run_sft_eval(self.args, rollout_id)
+             should_run_predict = has_rollout and should_run_sft_predict(self.args, rollout_id)
+@@ -581,34 +579,51 @@ class MegatronTrainRayActor(TrainRayActor):
+         # (see Rollout._run_eval_with_mark), so we don't emit them here.
+         if not has_rollout:
+             return
+-        rollout_serve_url = get_serve_url("rollout")
+-        try:
+-            # NOTE: /evaluate runs rollout-side inference and can legitimately
+-            # take much longer than a short RPC, so it is intentionally left
+-            # without an HTTP timeout -- a fixed timeout would falsely abort a
+-            # long eval. This block's failure is non-fatal (logged, training
+-            # continues).
+-            response = requests.get(f"{rollout_serve_url}/evaluate", params={"train_step": rollout_id})
+-            response.raise_for_status()
+-        except Exception as e:
+-            logger.warning(f"Error during actor post-train evaluation for rollout_id {rollout_id}: {e}")
+-        finally:
+-            # Cleanup MUST run even if /evaluate failed, otherwise rollout + health
+-            # monitoring stay paused forever. Short call -> keep the timeout;
+-            # swallow its own errors independently.
+-            if end_update_weight:
+-                try:
+-                    response = requests.get(
+-                        f"{rollout_serve_url}/end_update_weight", timeout=self.args.rollout_http_timeout
+-                    )
+-                    response.raise_for_status()
+-                except Exception as e:
+-                    logger.warning(f"Error ending update weight for rollout_id {rollout_id}: {e}")
++        group = get_gloo_group()
++        errors = [None]
++        if dist.get_rank(group) == 0:
++            rollout_serve_url = None
++            try:
++                rollout_serve_url = get_serve_url("rollout")
++                # This endpoint only schedules a task. The full evaluation is
++                # awaited separately, with its own deadline.
++                response = requests.get(
++                    f"{rollout_serve_url}/evaluate",
++                    params={"train_step": rollout_id},
++                    timeout=self.args.rollout_http_timeout,
++                )
++                response.raise_for_status()
++                result = response.json()
++                if result.get("status") != "ok" or result.get("rollout_id") != rollout_id:
++                    raise RuntimeError(f"Evaluation scheduling failed: {result}")
++            except Exception as e:
++                errors[0] = f"Evaluation scheduling failed at rollout {rollout_id}: {type(e).__name__}: {e}"
++            finally:
++                # Release the weight-update handshake even when scheduling fails.
++                if end_update_weight and rollout_serve_url is not None:
++                    try:
++                        response = requests.get(
++                            f"{rollout_serve_url}/end_update_weight", timeout=self.args.rollout_http_timeout
++                        )
++                        response.raise_for_status()
++                    except Exception as e:
++                        cleanup_error = f"Failed to end weight update at rollout {rollout_id}: {e}"
++                        errors[0] = f"{errors[0]}; {cleanup_error}" if errors[0] else cleanup_error
++        dist.broadcast_object_list(errors, src=dist.get_global_rank(group, 0), group=group)
++        if errors[0] is not None:
++            raise RuntimeError(errors[0])
+ 
+     def _request_rollout_evaluation(self, rollout_id: int, *, end_update_weight: bool = False) -> None:
+         """Backward-compatible name kept for existing internal call sites."""
+         self._run_step_evaluation(rollout_id, end_update_weight=end_update_weight)
+ 
++    def eval_sft_only(self, rollout_id: int) -> None:
++        """Run the SFT forward-only eval path without a preceding train
++        step."""
++        if not is_sft_mode(self.args) or not getattr(self.args, "sft_eval_only", False):
++            raise RuntimeError("eval_sft_only requires --loss-type sft --sft-eval-only")
++        self._run_step_evaluation(rollout_id)
++
+     def train(self, rollout_id: int) -> None:
+         if self.args.offload_rollout and dist.get_rank() == 0:
+             pre_train_offload_handles = []
+@@ -1779,36 +1794,56 @@ class MegatronTrainRayActor(TrainRayActor):
+ 
+         return rollout_only, actor_fwd_only
+ 
+-    def _wait_for_previous_eval(self, max_wait_seconds: int = 1800) -> None:
+-        """Block until the rollout service's previous evaluation has finished.
++    def _wait_for_previous_eval(self, max_wait_seconds: float | None = None) -> None:
++        """Wait for successful evaluation, synchronizing ranks on every poll.
+ 
+-        Only rank 0 polls the rollout HTTP endpoint; all ranks synchronise via
+-        a barrier afterwards so they proceed together.
+-        Args:
+-            max_wait_seconds: Maximum time (in seconds) to wait for eval
+-                completion before giving up and proceeding. Defaults to 300.
++        The full-eval deadline defaults to two hours and can be overridden by
++        RELAX_EVAL_WAIT_TIMEOUT_SECONDS. Each collective only spans a short
++        HTTP probe, so long evaluations do not exhaust the Gloo timeout.
+         """
+-        if dist.get_rank() == 0:
+-            try:
+-                rollout_serve_url = get_serve_url("rollout")
+-                start_time = time.monotonic()
+-                while True:
+-                    response = requests.get(f"{rollout_serve_url}/is_eval_done", timeout=10)
++        if is_sft_mode(self.args) or getattr(self, "rollout_manager", None) is None:
++            return
++        group = get_gloo_group()
++        leader = dist.get_rank(group) == 0
++        source = dist.get_global_rank(group, 0)
++        start_time = time.monotonic()
++        while True:
++            outcome = [None]
++            if leader:
++                try:
++                    limit = float(
++                        max_wait_seconds
++                        if max_wait_seconds is not None
++                        else os.environ.get("RELAX_EVAL_WAIT_TIMEOUT_SECONDS", "7200")
++                    )
++                    if not math.isfinite(limit) or limit <= 0:
++                        raise ValueError("Evaluation wait timeout must be finite and positive")
++                    remaining = limit - (time.monotonic() - start_time)
++                    if remaining <= 0:
++                        raise TimeoutError(f"Evaluation did not finish within {limit:g}s")
++                    response = requests.get(f"{get_serve_url('rollout')}/is_eval_done", timeout=min(10, remaining))
+                     response.raise_for_status()
+-                    if response.json().get("done", True):
+-                        break
+-                    elapsed = time.monotonic() - start_time
+-                    if elapsed >= max_wait_seconds:
+-                        logger.warning(
+-                            f"Timed out waiting for previous evaluation after {elapsed:.1f}s "
+-                            f"(max_wait_seconds={max_wait_seconds}), proceeding with weight update."
+-                        )
+-                        break
+-                    logger.info("Waiting for previous evaluation to finish before updating weights...")
+-                    time.sleep(10)
+-            except Exception as e:
+-                logger.warning(f"Error checking eval status: {e}, proceeding with weight update.")
+-        dist.barrier(group=get_gloo_group())
++                    result = response.json()
++                    if result.get("status") in ("failed", "cancelled"):
++                        raise RuntimeError(f"Evaluation {result['status']}: {result.get('error', 'unknown error')}")
++                    if not isinstance(result.get("done"), bool) or result.get("status") not in (
++                        None,
++                        "idle",
++                        "running",
++                        "succeeded",
++                    ):
++                        raise ValueError(f"Invalid evaluation status: {result}")
++                    outcome[0] = {"done": result["done"], "error": None}
++                except Exception as e:
++                    outcome[0] = {"done": True, "error": f"{type(e).__name__}: {e}"}
++            # All ranks take the same success/failure path, without parking
++            # non-leaders in a single collective for the entire evaluation.
++            dist.broadcast_object_list(outcome, src=source, group=group)
++            if outcome[0]["error"] is not None:
++                raise RuntimeError(f"Cannot finish evaluation safely: {outcome[0]['error']}")
++            if outcome[0]["done"]:
++                return
++            time.sleep(10)
+ 
+     @timer
+     def update_weights_fully_async(self, rollout_id, rollout_only=False, actor_fwd_only=False) -> None:
+diff --git a/relax/components/actor.py b/relax/components/actor.py
+index c915cf90..1efe1141 100644
+--- a/relax/components/actor.py
++++ b/relax/components/actor.py
+@@ -162,6 +162,8 @@ class Actor(Base):
+         if self._run_thread is not None and self._run_thread.is_alive():
+             if self._done_event is not None:
+                 await self._done_event.wait()
++            if self._thread_error is not None:
++                raise self._thread_error
+             return
+         self.data_system_client.reset_consumption(
+             partition_id=sft_partition_id(self.config, self.step),
+@@ -197,6 +199,16 @@ class Actor(Base):
+         """
+ 
+         try:
++            if getattr(self.config, "sft_eval_only", False):
++                with self._lock:
++                    eval_step = self.step
++                self._logger.info(f"Actor running SFT eval-only at checkpoint step {eval_step}")
++                ray.get(self.actor_model.async_eval_sft_only(eval_step))
++                try:
++                    self.healthy.update_heartbeat.remote("actor", eval_step)
++                except Exception:
++                    pass
++                return
+             while True:
+                 if self._stop_event.is_set():
+                     self._logger.info("Actor background loop stopping by request")
+@@ -238,9 +250,13 @@ class Actor(Base):
+         except Exception as e:
+             error_msg = f"Actor training failed at step {self.step}: {type(e).__name__}: {str(e)}"
+             self._logger.exception(error_msg)
+-            self.healthy.report_error.remote("actor", error_msg)
+-            if not getattr(self.config, "use_health_check", False):
+-                raise
++            try:
++                self.healthy.report_error.remote("actor", error_msg)
++            except Exception:
++                self._logger.exception("Failed to report actor error to health service")
++            # Health reporting is not recovery. Returning here makes the
++            # controller treat failed training as successful completion.
++            raise
+ 
+     def _wait_for_rollout_data(self) -> bool:
+         """Wait for rollout data to be ready in async colocate mode.
+diff --git a/relax/components/rollout.py b/relax/components/rollout.py
+index ebf06568..3bbf7186 100644
+--- a/relax/components/rollout.py
++++ b/relax/components/rollout.py
+@@ -374,10 +374,7 @@ class Rollout(Base):
+             await self._run_task
+             return
+         if self.config.rollout_global_dataset:
+-            try:
+-                await self.rollout_manager.load.remote(self.step - 1)
+-            except Exception as e:
+-                self._logger.exception(f"Failed to load global dataset: {e}")
++            await self.rollout_manager.load.remote(self.step - 1)
+ 
+         self._run_task = asyncio.ensure_future(self._async_run())
+         await self._run_task
+@@ -515,9 +512,11 @@ class Rollout(Base):
+         except Exception as e:
+             error_msg = f"Rollout failed at step {self.step}: {type(e).__name__}: {str(e)}"
+             self._logger.exception(error_msg)
+-            self.healthy.report_error.remote("rollout", error_msg)
+-            if not getattr(self.config, "use_health_check", False):
+-                raise
++            try:
++                self.healthy.report_error.remote("rollout", error_msg)
++            except Exception:
++                self._logger.exception("Failed to report rollout error to health service")
++            raise
+ 
+     async def _maybe_save_data(self, local_step) -> None:
+         if self.config.save is None or self.config.save_interval is None:
+@@ -561,6 +560,9 @@ class Rollout(Base):
+         self._logger.info(f"Received request to evaluate train_step {train_step}")
+         try:
+             if self._should_eval(train_step):
++                previous = await self.is_eval_done()
++                if not previous["done"] or previous["status"] in ("failed", "cancelled"):
++                    raise RuntimeError(f"Cannot replace unfinished or failed evaluation: {previous}")
+                 self._logger.info(f"Evaluating train_step {train_step}")
+                 self.eval_handler = asyncio.ensure_future(self._run_eval_with_mark(rollout_id=train_step))
+             return {"status": "ok", "rollout_id": train_step}
+@@ -630,18 +632,26 @@ class Rollout(Base):
+ 
+     @app.get("/is_eval_done")
+     async def is_eval_done(self):
+-        """Check whether the previous evaluation has finished (success or
+-        failure)."""
++        """Report completion separately from success, including task errors."""
+         if self.eval_handler is None:
+-            return {"done": True}
++            return {"done": True, "status": "idle"}
+         if isinstance(self.eval_handler, asyncio.Future):
+-            return {"done": self.eval_handler.done()}
++            if not self.eval_handler.done():
++                return {"done": False, "status": "running"}
++            if self.eval_handler.cancelled():
++                return {"done": True, "status": "cancelled", "error": "Evaluation task was cancelled"}
++            error = self.eval_handler.exception()
++            if error is not None:
++                return {"done": True, "status": "failed", "error": f"{type(error).__name__}: {error}"}
++            return {"done": True, "status": "succeeded"}
+         try:
+             ready, _ = ray.wait([self.eval_handler], timeout=0)
+-        except Exception:
+-            # ObjectRef is invalid or already collected — treat as done
+-            return {"done": True}
+-        return {"done": len(ready) > 0}
++            if not ready:
++                return {"done": False, "status": "running"}
++            ray.get(ready[0])
++        except Exception as e:
++            return {"done": True, "status": "failed", "error": f"{type(e).__name__}: {e}"}
++        return {"done": True, "status": "succeeded"}
+ 
+     @app.get("/end_update_weight")
+     async def end_update_weight(self):
+diff --git a/relax/components/sft.py b/relax/components/sft.py
+index 15ca2b15..894b61c2 100644
+--- a/relax/components/sft.py
++++ b/relax/components/sft.py
+@@ -27,15 +27,18 @@ Mirrors `relax/components/advantages.py` in shape: no FastAPI ingress, plain
+ 
+ import asyncio
+ import random
++from dataclasses import replace
+ from typing import Any
+ 
++import torch
+ import transfer_queue as tq
+ from ray import serve
+-from transformers import AutoConfig, AutoTokenizer
++from transformers import AutoConfig
+ 
+ from relax.components.base import Base
+ from relax.engine.sft.dataset.streaming import ProcessedSample, SFTStreamingDataset, pack_samples_for_tq
+ from relax.engine.sft.debug_print import print_first_sample
++from relax.utils.data.processing_utils import load_tokenizer
+ from relax.utils.data.processor_pool import ProcessorPool
+ from relax.utils.misc import load_function
+ from relax.utils.s3_model_loader import prepare_model_maybe_update_args
+@@ -46,6 +49,30 @@ from relax.utils.utils import dict_to_tensordict
+ _PAD_TOKEN_ID_KEYS = ("image_token_id", "video_token_id", "audio_token_id")
+ 
+ 
++def _pad_eval_samples_to_global_batch(
++    samples: list[ProcessedSample], global_batch_size: int, *, seed: int
++) -> tuple[list[ProcessedSample], int]:
++    """Pad eval to full TQ chunks without changing masked eval metrics.
++
++    TransferQueue consumers require every eval partition to contain exactly a
++    global batch. Reusing real samples supplies shape-compatible tokens and
++    multimodal inputs; zeroing each reused sample's loss mask makes the padding
++    contribute neither negative log-probability nor token count.
++    """
++    if global_batch_size <= 0:
++        raise ValueError("global_batch_size must be positive")
++    if not samples:
++        return [], 0
++    pad_count = (-len(samples)) % global_batch_size
++    if pad_count == 0:
++        return list(samples), 0
++    rng = random.Random(seed)
++    padding = [
++        replace(sample, loss_mask=torch.zeros_like(sample.loss_mask)) for sample in rng.choices(samples, k=pad_count)
++    ]
++    return list(samples) + padding, pad_count
++
++
+ def _load_custom_dataset_class(path: str | None) -> type | None:
+     if path is None:
+         return None
+@@ -97,7 +124,9 @@ class SFT(Base):
+         if self._dataset is not None:
+             return
+         prepare_model_maybe_update_args(self.config, completeness="metadata")
+-        self._tokenizer = AutoTokenizer.from_pretrained(self.config.hf_checkpoint, trust_remote_code=True)
++        # Some models (including Qwen3-Omni) keep their chat template in the
++        # standalone chat_template.json rather than tokenizer_config.json.
++        self._tokenizer = load_tokenizer(self.config.hf_checkpoint, trust_remote_code=True)
+         try:
+             self._processor_pool = ProcessorPool(self.config.hf_checkpoint, pool_size=None, trust_remote_code=True)
+         except Exception as exc:
+@@ -384,23 +413,17 @@ class SFT(Base):
+                 "skip warnings."
+             )
+ 
+-        # Pad sub-gbs eval pools with random resamples so the eval set always
+-        # forms at least one full ``global_batch_size`` chunk. Without this the
+-        # chunking loop below would skip eval entirely (n_chunks==0), and the
+-        # consumer — which enters ``run_sft_eval`` purely on interval — would
+-        # block forever waiting for partitions that never come. Seeded by step
+-        # so the padding is reproducible across restarts.
++        # TQ consumers require full-GBS partitions. Pad the final partial
++        # chunk with deterministic resamples whose loss masks are all zero, so
++        # padding satisfies the transport shape without changing loss, PPL, or
++        # eval/num_tokens.
+         gbs = self.config.global_batch_size
+         n_original = len(samples)
+-        if n_original < gbs:
+-            rng = random.Random(self.step)
+-            pad_count = gbs - n_original
+-            samples = list(samples) + rng.choices(samples, k=pad_count)
++        samples, pad_count = _pad_eval_samples_to_global_batch(samples, gbs, seed=self.step)
++        if pad_count:
+             self._logger.warning(
+-                f"Eval @ step {self.step}: eval pool of {n_original} samples is smaller than "
+-                f"global_batch_size ({gbs}); random-padded with {pad_count} resampled (with "
+-                f"replacement) samples to fill one batch. PPL counts duplicated samples — "
+-                f"interpret with caution."
++                f"Eval @ step {self.step}: zero-loss padded {n_original} samples with "
++                f"{pad_count} deterministic resample(s) to align with global_batch_size ({gbs})."
+             )
+ 
+         backend_batch = pack_samples_for_tq(samples, force_multimodal_field=self.config.multimodal_keys is not None)
+@@ -412,26 +435,11 @@ class SFT(Base):
+         await self._wait_for_partition_drained(f"sft_{self.step}")
+ 
+         chunk_size = self.config.global_batch_size
+-        # Drop trailing samples that don't fill a full chunk. The consumer's
+-        # `_get_data_from_transfer_queue` calls `tq.get_meta(batch_size=...)`
+-        # which returns size=0 when the partition has fewer than batch_size
+-        # samples, so a partial last chunk would never be marked consumed and
+-        # the actor's `while not all_consumed` loop would spin forever (it
+-        # already burned a full eval round in the wild — see the
+-        # `[get_data_profile] samples=0` log spam).
++        # Padding above guarantees full chunks. A partial last chunk would make
++        # `tq.get_meta(batch_size=...)` return size=0 and leave the consumer
++        # spinning forever, so keep this invariant explicit.
+         n_chunks = n_samples // chunk_size
+-        n_dropped = n_samples - n_chunks * chunk_size
+-        if n_chunks == 0:
+-            raise RuntimeError(
+-                f"Eval @ step {self.step}: eval pool of {n_samples} samples is smaller than "
+-                f"global_batch_size ({chunk_size}); cannot push the full partition expected by the consumer."
+-            )
+-        if n_dropped > 0:
+-            self._logger.warning(
+-                f"Eval @ step {self.step}: dropping {n_dropped} trailing sample(s) so eval "
+-                f"chunks align to global_batch_size ({chunk_size}); raise eval pool size or "
+-                f"reduce global_batch_size if this matters."
+-            )
++        assert n_chunks > 0 and n_samples % chunk_size == 0
+         # Per-chunk drain timeout. If consumers crash mid-eval (the actor's
+         # try/except swallows the failure), the producer would otherwise spin
+         # on _wait_for_partition_drained forever and starve the next train
+@@ -466,6 +474,10 @@ class SFT(Base):
+ 
+     async def _async_run(self) -> None:
+         try:
++            if getattr(self.config, "sft_eval_only", False):
++                self._logger.info(f"SFT eval-only producer running at checkpoint step {self.step}.")
++                await self._maybe_produce_eval()
++                return
+             while self.step < self.config.num_rollout and not self._stop_event.is_set():
+                 await self._produce_one_step()
+         except Exception as exc:
+diff --git a/relax/distributed/ray/actor_group.py b/relax/distributed/ray/actor_group.py
+index 44ba269b..d7e8fdb0 100644
+--- a/relax/distributed/ray/actor_group.py
++++ b/relax/distributed/ray/actor_group.py
+@@ -125,6 +125,10 @@ class RayTrainGroup:
+         """Do one rollout training."""
+         return [actor.train.remote(rollout_id) for actor in self._actor_handlers]
+ 
++    def async_eval_sft_only(self, rollout_id):
++        """Run one SFT forward-only eval on every Megatron rank."""
++        return [actor.eval_sft_only.remote(rollout_id) for actor in self._actor_handlers]
++
+     def async_compute_ref_log_prob(self, rollout_id):
+         """Compute reference log prob for routing replay."""
+         return [actor.compute_ref_log_prob.remote(rollout_id) for actor in self._actor_handlers]
+diff --git a/relax/distributed/ray/rollout.py b/relax/distributed/ray/rollout.py
+index db8255b2..48848971 100644
+--- a/relax/distributed/ray/rollout.py
++++ b/relax/distributed/ray/rollout.py
+@@ -829,10 +829,9 @@ class RolloutManager(ReloadableMixin):
+                 self.args.custom_convert_samples_to_train_data_path
+             )
+ 
+-        if self.args.use_agentic_rollout:
+-            from relax.agentic.rollout import init_agentic_resident_pipeline
+-
+-            init_agentic_resident_pipeline(self.args, self.data_source, self.data_system_client)
++        # Do not prefetch until the component has restored its dataset cursor.
++        self._agentic_pipeline_initialized = False
++        self._agentic_startup_lock = asyncio.Lock()
+ 
+         if self.args.debug_train_only:
+             self.servers: dict[str, RolloutServer] = {}
+@@ -1018,6 +1017,12 @@ class RolloutManager(ReloadableMixin):
+         return ray.get(self.data_source.lengths.remote()) // self.args.rollout_batch_size
+ 
+     async def generate(self, rollout_id):
++        async with self._agentic_startup_lock:
++            if self.args.use_agentic_rollout and not self._agentic_pipeline_initialized:
++                from relax.agentic.rollout import init_agentic_resident_pipeline
++
++                init_agentic_resident_pipeline(self.args, self.data_source, self.data_system_client)
++                self._agentic_pipeline_initialized = True
+         self.rollout_id = rollout_id
+         self.health_monitoring_resume()
+         if self.args.ci_test and self.args.use_fault_tolerance and rollout_id >= 2:
+@@ -1138,10 +1143,10 @@ class RolloutManager(ReloadableMixin):
+         await self.data_source.save.remote(rollout_id)
+ 
+     async def load(self, rollout_id=None):
+-        try:
++        async with self._agentic_startup_lock:
++            if self._agentic_pipeline_initialized:
++                raise RuntimeError("Cannot restore dataset state after agentic prefetch has started")
+             await self.data_source.load.remote(rollout_id)
+-        except Exception as e:
+-            logger.warning(f"Failed to load data source: {e}")
+ 
+     async def offload(self):
+         self._offload_local()
+diff --git a/relax/engine/rollout/data_source.py b/relax/engine/rollout/data_source.py
+index ad790216..402b06ce 100644
+--- a/relax/engine/rollout/data_source.py
++++ b/relax/engine/rollout/data_source.py
+@@ -1,6 +1,7 @@
+ # Copyright (c) 2026 Relax Authors. All Rights Reserved.
+ 
+ import abc
++import copy
+ import os
+ from pathlib import Path
+ 
+@@ -164,6 +165,22 @@ class RolloutDataSource(DataSource):
+         self.sample_offset = 0
+         # TODO remove this
+         self.metadata = {}
++        # The fetch cursor includes inputs still owned by the resident pipeline.
++        # Keep pristine inputs until a completed rollout and checkpoint cover them.
++        self._coverage_enabled = bool(
++            getattr(args, "use_agentic_rollout", False)
++            and getattr(args, "rollout_global_dataset", False)
++            and getattr(args, "save", None) is not None
++            and getattr(args, "data_source_path", None)
++            in {
++                "relax.engine.rollout.data_source.RolloutDataSource",
++                "relax.engine.rollout.data_source.RolloutDataSourceWithBuffer",
++            }
++        )
++        self._coverage_pending: dict[int, list[Sample]] = {}
++        self._coverage_completed: dict[int, int] = {}
++        self._coverage_replay: list[list[Sample]] = []
++        self._coverage_saved_rollout = -1
+ 
+         # Check if using streaming dataset
+         self._use_streaming = getattr(args, "use_streaming_dataset", False)
+@@ -193,6 +210,14 @@ class RolloutDataSource(DataSource):
+         return len(self.dataset)
+ 
+     def get_samples(self, num_samples):
++        # Reissue outstanding inputs before moving the restored fetch cursor.
++        samples = []
++        if self._coverage_enabled:
++            samples = copy.deepcopy(self._coverage_replay[:num_samples])
++            del self._coverage_replay[: len(samples)]
++            num_samples -= len(samples)
++            if num_samples == 0:
++                return samples
+         # TODO further improve code
+         if self.dataset is not None:
+             if self._use_streaming:
+@@ -217,7 +242,6 @@ class RolloutDataSource(DataSource):
+         else:
+             prompt_samples = [Sample() for _ in range(num_samples)]
+ 
+-        samples = []
+         for prompt_sample in prompt_samples:
+             group = []
+             for _ in range(self.args.n_samples_per_prompt):
+@@ -227,12 +251,25 @@ class RolloutDataSource(DataSource):
+                 self.sample_index += 1
+                 group.append(sample)
+             self.sample_group_index += 1
++            if self._coverage_enabled:
++                self._coverage_pending[group[0].group_index] = copy.deepcopy(group)
+             samples.append(group)
+         return samples
+ 
+     def add_samples(self, samples: list[list[Sample]]):
+         raise RuntimeError(f"Cannot add samples to {self.__class__.__name__}. This is a read-only data source.")
+ 
++    def complete_groups(self, group_indices: list[int], rollout_id: int) -> None:
++        """Confirm successful rollout decisions, retaining inputs until
++        save."""
++        if not self._coverage_enabled:
++            return
++        for index in group_indices:
++            if index not in self._coverage_pending:
++                raise RuntimeError(f"Unknown outstanding source group {index}")
++            previous = self._coverage_completed.get(index, rollout_id)
++            self._coverage_completed[index] = min(previous, rollout_id)
++
+     def save(self, rollout_id):
+         if not self.args.rollout_global_dataset:
+             return
+@@ -250,9 +287,36 @@ class RolloutDataSource(DataSource):
+         if self._use_streaming and self.dataset is not None:
+             state_dict["streaming_state"] = self.dataset.get_state()
+ 
++        covered = set()
++        if self._coverage_enabled:
++            if rollout_id < self._coverage_saved_rollout:
++                raise RuntimeError("Dataset coverage checkpoints must be saved in increasing rollout order")
++            covered = {index for index, step in self._coverage_completed.items() if step <= rollout_id}
++            state_dict["coverage"] = {
++                "version": 1,
++                "pending_groups": [
++                    [sample.to_dict() for sample in group]
++                    for index, group in sorted(self._coverage_pending.items())
++                    if index not in covered
++                ],
++            }
++
+         path = os.path.join(self.args.save, f"dataset/global_dataset_state_dict_{rollout_id}.pt")
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+-        torch.save(state_dict, path)
++        # Do not retire inputs if serialization or publication fails.
++        temporary_path = path + ".tmp"
++        torch.save(state_dict, temporary_path)
++        os.replace(temporary_path, path)
++        if self._coverage_enabled:
++            for index in covered:
++                del self._coverage_pending[index]
++                del self._coverage_completed[index]
++            self._coverage_saved_rollout = rollout_id
++            logger.info(
++                "Saved dataset coverage at rollout %s: outstanding_groups=%s",
++                rollout_id,
++                len(self._coverage_pending),
++            )
+ 
+     def load(self, rollout_id=None):
+         if not self.args.rollout_global_dataset:
+@@ -261,7 +325,7 @@ class RolloutDataSource(DataSource):
+         if self.args.load is None:
+             return
+ 
+-        if rollout_id < 0:
++        if rollout_id is None or rollout_id < 0:
+             return
+ 
+         path = os.path.join(self.args.load, f"dataset/global_dataset_state_dict_{rollout_id}.pt")
+@@ -272,11 +336,37 @@ class RolloutDataSource(DataSource):
+                 logger.warning(f"Loading dataset state from legacy path {legacy_path} (new path: dataset/)")
+                 path = legacy_path
+             else:
+-                logger.error(f"Checkpoint {path} does not exist.")
+-                return
++                raise FileNotFoundError(f"Dataset checkpoint {path} does not exist")
+ 
+         logger.info(f"load metadata from {path}")
+-        state_dict = torch.load(path)
++        # Local training checkpoints may contain metadata/tensors outside the
++        # restricted weights-only format; preserve the existing trusted-file load.
++        state_dict = torch.load(path, weights_only=False)
++        self._coverage_pending = {}
++        self._coverage_completed = {}
++        self._coverage_replay = []
++        self._coverage_saved_rollout = rollout_id
++        if getattr(self, "_coverage_enabled", False):
++            coverage = state_dict.get("coverage")
++            if coverage is None:
++                logger.warning(
++                    "Legacy dataset checkpoint has no outstanding inputs; historical prefetch gaps cannot be restored"
++                )
++            else:
++                if coverage.get("version") != 1:
++                    raise ValueError("Unsupported dataset coverage checkpoint version")
++                for payloads in coverage["pending_groups"]:
++                    group = [Sample.from_dict(payload) for payload in payloads]
++                    if not group or len(group) != self.args.n_samples_per_prompt:
++                        raise ValueError("Invalid outstanding source group size")
++                    index = group[0].group_index
++                    if index is None or index in self._coverage_pending:
++                        raise ValueError("Invalid or duplicate outstanding source group identity")
++                    if any(sample.group_index != index for sample in group):
++                        raise ValueError("Inconsistent outstanding source group identity")
++                    self._coverage_pending[index] = group
++                self._coverage_replay = list(self._coverage_pending.values())
++                logger.info("Restored %s outstanding dataset groups for replay", len(self._coverage_replay))
+         self.sample_offset = state_dict.get("sample_offset", 0)
+         self.epoch_id = state_dict.get("epoch_id", 0)
+         self.sample_group_index = state_dict.get("sample_group_index", 0)
+diff --git a/relax/models/qwen_omni/modeling_qwen3_omni/model.py b/relax/models/qwen_omni/modeling_qwen3_omni/model.py
+index 4fda12bc..2e67352a 100644
+--- a/relax/models/qwen_omni/modeling_qwen3_omni/model.py
++++ b/relax/models/qwen_omni/modeling_qwen3_omni/model.py
+@@ -16,12 +16,47 @@ from transformers.models.qwen3_omni_moe.modeling_qwen3_omni_moe import (
+ from transformers.models.qwen3_omni_moe.modeling_qwen3_omni_moe import (
+     Qwen3OmniMoeVisionEncoder as Qwen3OmniMoeVisionEncoderHF,
+ )
++from transformers.models.qwen3_omni_moe.modeling_qwen3_omni_moe import (
++    Qwen3OmniMoeVisionPatchEmbed as Qwen3OmniMoeVisionPatchEmbedHF,
++)
+ 
+ from relax.models.qwen_omni.modeling_qwen3_omni.text_model import Qwen3OmniGPTModel
+ from relax.models.qwen_omni.modeling_qwen3_omni.transformer_config import Qwen3OmniTransformerConfig
+ from relax.models.qwen_omni.modeling_qwen3_omni.utils import get_rope_index
+ 
+ 
++def _patch_vision_patch_embed_conv3d_to_matmul():
++    """Compute the vision patch embedding as a matmul instead of an
++    ``nn.Conv3d``.
++
++    ``Qwen3OmniMoeVisionPatchEmbed`` projects each patch with an ``nn.Conv3d``
++    whose ``stride == kernel_size`` and no padding -- mathematically an exact
++    per-patch linear projection. On some torch/cuDNN builds (e.g. torch
++    2.9.1+cu128 / cuDNN 9.10) Conv3d has no bfloat16 cuDNN kernel and falls back
++    to the naive ``slow_conv_dilated3d`` CUDA kernel (~1000x slower). Since the
++    vision encoder runs for every micro-batch, that single op stalls the whole
++    pipeline long enough for other ranks' collectives to hit the NCCL watchdog
++    timeout. Rewriting it as an ``F.linear`` keeps bf16, uses tensor cores, and
++    is numerically identical.
++    """
++    if getattr(Qwen3OmniMoeVisionPatchEmbedHF, "_relax_conv3d_matmul_patched", False):
++        return
++
++    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
++        target_dtype = self.proj.weight.dtype
++        patch_dim = self.in_channels * self.temporal_patch_size * self.patch_size * self.patch_size
++        hidden_states = hidden_states.to(dtype=target_dtype).reshape(-1, patch_dim)
++        weight = self.proj.weight.reshape(self.embed_dim, patch_dim)
++        hidden_states = torch.nn.functional.linear(hidden_states, weight, self.proj.bias)
++        return hidden_states.view(-1, self.embed_dim)
++
++    Qwen3OmniMoeVisionPatchEmbedHF.forward = forward
++    Qwen3OmniMoeVisionPatchEmbedHF._relax_conv3d_matmul_patched = True
++
++
++_patch_vision_patch_embed_conv3d_to_matmul()
++
++
+ class Qwen3OmniMoeModel(MegatronModule):
+     """Qwen3 Omni MoE Thinker Model for multimodal understanding.
+ 
+diff --git a/relax/utils/arguments.py b/relax/utils/arguments.py
+index f7d1e710..0d9c663c 100644
+--- a/relax/utils/arguments.py
++++ b/relax/utils/arguments.py
+@@ -650,6 +650,15 @@ def get_slime_extra_args_provider(add_custom_arguments=None):
+                     "use `custom` if you need to also trim media inputs."
+                 ),
+             )
++            parser.add_argument(
++                "--sft-eval-only",
++                action="store_true",
++                default=False,
++                help=(
++                    "Load an SFT checkpoint, run one full loss/PPL pass over the configured eval dataset, "
++                    "and exit without consuming train data, updating weights, or saving a checkpoint."
++                ),
++            )
+             parser.add_argument(
+                 "--sft-oversize-custom-function-path",
+                 type=str,
+@@ -3295,6 +3304,14 @@ def slime_validate_args(args):
+             raise ValueError("--loss-type sft requires --prompt-data.")
+         if args.sft_oversize_strategy == "custom" and not args.sft_oversize_custom_function_path:
+             raise ValueError("--sft-oversize-strategy custom requires --sft-oversize-custom-function-path.")
++        if args.sft_eval_only:
++            if args.load is None:
++                raise ValueError("--sft-eval-only requires --load pointing to a Megatron checkpoint.")
++            if not args.eval_prompt_data and args.eval_size is None:
++                raise ValueError("--sft-eval-only requires --eval-prompt-data or --eval-size.")
++            # The eval-only producer and consumer use the ordinary SFT eval
++            # partitions, but force a single pass regardless of checkpoint step.
++            args.eval_interval = 1
+         # SFT does not use advantages / reference; force-disable to avoid wasted compute.
+         args.compute_advantages_and_returns = False
+         # SFT samples have highly variable length; only the dynamic-batch-size
+diff --git a/relax/utils/megatron_peft_utils.py b/relax/utils/megatron_peft_utils.py
+index 7fd78a9a..4de8b573 100644
+--- a/relax/utils/megatron_peft_utils.py
++++ b/relax/utils/megatron_peft_utils.py
+@@ -89,7 +89,13 @@ def convert_megatron_to_hf_target_modules(megatron_modules: list[str]) -> list[s
+     """
+     hf_target_modules = []
+     for module in megatron_modules:
+-        hf_target_modules.extend(MEGATRON_TO_HF_MODULES.get(module, [module]))
++        # ModuleMatcher accepts fully-qualified wildcard paths. HF PEFT config
++        # needs the leaf projection names, so translate the final Megatron
++        # segment when a scoped path was supplied.
++        leaf_module = module.rsplit(".", 1)[-1]
++        hf_target_modules.extend(
++            MEGATRON_TO_HF_MODULES.get(module, MEGATRON_TO_HF_MODULES.get(leaf_module, [module]))
++        )
+     # Remove duplicates while preserving order
+     return list(dict.fromkeys(hf_target_modules))
+ 
+@@ -134,6 +140,43 @@ def build_hf_peft_config_dict(
+     }
+ 
+ 
++def normalize_hf_peft_state_dict(
++    merged: dict[str, torch.Tensor], target_modules
++) -> dict[str, torch.Tensor]:
++    """Normalize Megatron-Bridge adapter keys for a standard PEFT checkpoint.
++
++    Bridge exports model-native names.  PEFT checkpoints, however, are keyed from
++    ``PeftModel.base_model.model``.  Transformers 5 multimodal causal LMs add a
++    further ``language_model`` wrapper which is absent from the text-only module
++    tree PEFT creates.  Only configured target modules are retained; this also
++    prevents unused vision adapters injected by broad Megatron target names from
++    leaking into a text-only PEFT config.
++    """
++    targets = set(target_modules)
++    state: dict[str, torch.Tensor] = {}
++    for name, tensor in merged.items():
++        if ".lora_A." not in name and ".lora_B." not in name:
++            continue
++        module_name = name.rsplit(".lora_", 1)[0].rsplit(".", 1)[-1]
++        if module_name not in targets:
++            continue
++
++        if name.startswith("base_model."):
++            normalized = name
++        elif name.startswith("model.language_model."):
++            normalized = "base_model.model.model." + name.removeprefix("model.language_model.")
++        else:
++            normalized = "base_model.model." + name
++
++        if normalized in state:
++            raise ValueError(f"duplicate PEFT adapter key after normalization: {normalized}")
++        state[normalized] = tensor
++
++    if not state:
++        raise ValueError("no LoRA tensors matched the configured HF target modules")
++    return state
++
++
+ def write_hf_peft_adapter(
+     merged: dict[str, torch.Tensor],
+     adapter_dir,
+@@ -176,8 +219,12 @@ def write_hf_peft_adapter(
+     with open(adapter_dir / "adapter_config.json", "w") as f:
+         json.dump(config_dict, f)
+ 
+-    # safetensors requires contiguous CPU tensors.
+-    state = {name: t.contiguous() for name, t in merged.items()}
++    # Bridge returns model-native keys; normalize them to the namespace used by
++    # PeftModel.from_pretrained. safetensors also requires contiguous tensors.
++    state = {
++        name: tensor.contiguous()
++        for name, tensor in normalize_hf_peft_state_dict(merged, target_modules).items()
++    }
+     save_file(state, str(adapter_dir / "adapter_model.safetensors"))
+     return str(adapter_dir)
+ 
+@@ -281,11 +328,18 @@ def build_lora_peft(args):
+     """
+     try:
+         from megatron.bridge.peft.utils import create_peft
+-    except ImportError as e:
+-        raise RuntimeError(
+-            "LoRA training requires a newer training image with LoRA-enabled Megatron-Bridge. "
+-            "Please upgrade the training image."
+-        ) from e
++    except ImportError:
++        # Megatron-Bridge versions before create_peft() already expose the same
++        # LoRA implementation directly.  Keep Relax compatible with those images
++        # instead of rejecting an otherwise fully LoRA-capable runtime.
++        from megatron.bridge.peft.lora import LoRA
++
++        return LoRA(
++            target_modules=list(args.lora_target_modules),
++            dim=args.lora_rank,
++            alpha=args.lora_alpha,
++            dropout=args.lora_dropout,
++        )
+ 
+     peft_config = {
+         "rank": args.lora_rank,

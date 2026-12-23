@@ -1,0 +1,198 @@
+{
+  "version": "r19-train/11",
+  "sft_iteration": 335,
+  "patient_reward": {
+    "version": "r19-online-v9-scoring-throughput",
+    "implementation_sha256": "036160d5a4bc8bdb9d770a91cdca468b72f52137fbbe9b004652906f0e8ab418"
+  },
+  "admission": {
+    "policy": "r19-common-na-v4-coverage90",
+    "min_group_percent": 90,
+    "min_cluster_percent": 80,
+    "cluster_coverage_rule": "all_for_1_2_one_loss_for_3_4_else_percent",
+    "coverage_baseline": "enabled_minus_all_na"
+  },
+  "launch_allowed": false,
+  "acceptance_receipt": null,
+  "candidate_hash": "a073301612415e64433602fb2ddf8a997a40b5ecd7d8633e5207a7793387574f",
+  "profile": "rubrics/v7/calibration_profile.json",
+  "updates": {
+    "C1": 50,
+    "C2": 100,
+    "C3": 100,
+    "C4": 200,
+    "C5": 200,
+    "C6": 200
+  },
+  "parameters": {
+    "lr": 1e-06,
+    "kl_loss_coef": 0.005,
+    "rollout_groups": 24,
+    "oversampling_groups": 30,
+    "trajectories": 8,
+    "global_batch": 192,
+    "prepare_pool": 24,
+    "save_interval": 25,
+    "eval_interval": 25,
+    "eval_trajectories": 1,
+    "cuda_graph": true
+  },
+  "validation": {
+    "version": "r19-fixed-protocol-v1",
+    "weights": [
+      50,
+      40,
+      10
+    ],
+    "seed": 1904
+  },
+  "deployment": {
+    "sft_checkpoint": "/workspace/artifacts/r19_s6_sft_20261119/checkpoints",
+    "train_data": "/workspace/Counsel-o1/training/exp/2026-09-17_gspo-qwen3omni-30b-r16/data/train.jsonl",
+    "eval_data": "/workspace/Counsel-o1/training/exp/2026-09-17_gspo-qwen3omni-30b-r16/data/val.jsonl",
+    "c6_train_data": "/workspace/artifacts/r18-c6-inputs-4ebbc23/train/prompts.jsonl",
+    "c6_eval_data": "/workspace/artifacts/r18-c6-inputs-4ebbc23/val/prompts.jsonl",
+    "output_root": "/workspace/artifacts/r19_formal_20261120",
+    "engine_root": "/workspace/Counsel-o1/training/.runtime/Relax",
+    "environment_prefix": "/workspace/relax_env/relax",
+    "model_root": "/workspace/models",
+    "state_root": "/workspace/Counsel-o1/training/artifacts",
+    "psycheval_data": "/workspace/PsychEval/data"
+  },
+  "data_sha256": {
+    "train_data": "816fe03e4340f2af73c6dd758f4cab9fcd8b27ea6ab163539426a10e9a414395",
+    "eval_data": "b0f261ff82bb98a758209476ffd2a126b25660561da073596d7bd70ec4e259e0",
+    "c6_train_data": "81623e1e01ea5fdb571e2c2cca47aa3ecba79bb4e1e0255b5237ae134309df0e",
+    "c6_eval_data": "6f676fc990b4753706ba75f31a0f37faa72d273d97a88bac952e49cb38699691"
+  },
+  "patient": {
+    "factory": "user.providers.patient_agent_v2_pro:create_environment",
+    "source_root": "/workspace/Counsel-o1/training/patient",
+    "source_sha256": "c67238b62bd16a8f4c4955cf832b9c9ab07afb75b5fc4f7ed25a71e8edbf1b9c",
+    "config": {
+      "default_difficulty": "medium",
+      "model": "qwen3.5-9b",
+      "temperature": 0.8,
+      "max_tokens": 512,
+      "enable_thinking": true,
+      "timeout_s": 180.0
+    }
+  },
+  "difficulty": {
+    "version": "r19-difficulty/1",
+    "seed": 1904,
+    "max_waves": 4,
+    "wave_timeout_s": 7200,
+    "schedule": {
+      "C1": [
+        [
+          0,
+          [
+            50,
+            40,
+            10
+          ]
+        ]
+      ],
+      "C2": [
+        [
+          0,
+          [
+            50,
+            40,
+            10
+          ]
+        ]
+      ],
+      "C3": [
+        [
+          0,
+          [
+            50,
+            40,
+            10
+          ]
+        ],
+        [
+          25,
+          [
+            30,
+            50,
+            20
+          ]
+        ]
+      ],
+      "C4": [
+        [
+          0,
+          [
+            30,
+            50,
+            20
+          ]
+        ],
+        [
+          75,
+          [
+            25,
+            50,
+            25
+          ]
+        ],
+        [
+          175,
+          [
+            20,
+            50,
+            30
+          ]
+        ]
+      ],
+      "C5": [
+        [
+          0,
+          [
+            20,
+            50,
+            30
+          ]
+        ],
+        [
+          75,
+          [
+            20,
+            40,
+            40
+          ]
+        ]
+      ],
+      "C6": [
+        [
+          0,
+          [
+            20,
+            40,
+            40
+          ]
+        ],
+        [
+          75,
+          [
+            20,
+            30,
+            50
+          ]
+        ]
+      ]
+    }
+  },
+  "adaptive_refill_stages": [
+    "C5",
+    "C6"
+  ],
+  "refill_policy": {
+    "version": "smooth-binomial-v1",
+    "window": 3,
+    "confidence": 0.9
+  }
+}

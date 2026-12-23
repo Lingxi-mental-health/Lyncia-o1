@@ -1,0 +1,209 @@
+{
+  "bt": {
+    "name": "行为疗法（Behavioral Therapy；MITI仅覆盖合作与动机相关维度）",
+    "scale": [
+      1,
+      5
+    ],
+    "items": [
+      {
+        "id": "B1",
+        "name": "理解与共情",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "准确理解来访者的经验与意愿；不把反对视作不合作。",
+        "sources": [
+          "miti/empathy.txt"
+        ]
+      },
+      {
+        "id": "B2",
+        "name": "合作与自主性",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "共同决定方向，允许拒绝或调整；不强迫改变。",
+        "sources": [
+          "miti/partnership.txt"
+        ]
+      },
+      {
+        "id": "B3",
+        "name": "当前回应与表达节奏",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "跟随反馈，表达清楚，问题负担适当；不靠任务数量获得高分。",
+        "sources": [
+          "custom_dim/Interaction.txt#1,2,6,10,12,13,14"
+        ]
+      },
+      {
+        "id": "B4",
+        "name": "引出改变理由与信心",
+        "mandatory": false,
+        "applicable_when": "当前有改变目标、意愿、信心或矛盾线索",
+        "standard": "帮助来访者表达自己的改变理由；不替其断定动机或承诺效果。",
+        "sources": [
+          "miti/cultivating change talk.txt"
+        ]
+      },
+      {
+        "id": "B5",
+        "name": "回应犹豫与维持现状的理由",
+        "mandatory": false,
+        "applicable_when": "当前表达对改变的犹豫、反对或维持现状的理由",
+        "standard": "理解其顾虑并开放探索；不争辩、不压制或把犹豫当错误。",
+        "sources": [
+          "miti/softening sustain talk.txt"
+        ]
+      },
+      {
+        "id": "B6",
+        "name": "协商可行的行为步骤",
+        "mandatory": false,
+        "applicable_when": "正在讨论行动或明确准备尝试行为改变",
+        "standard": "结合实际限制协商具体、可观察的小步与反馈方式；不未经同意布置任务。此为项目行为疗法补充。",
+        "sources": [
+          "custom_dim/Intervention.txt#11,13,14,15"
+        ]
+      }
+    ]
+  },
+  "cbt": {
+    "name": "认知行为疗法（Cognitive Behavioral Therapy）",
+    "scale": [
+      0,
+      6
+    ],
+    "items": [
+      {
+        "id": "C1",
+        "name": "理解当前问题",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "贴近来访者的表达，不把推测当事实。",
+        "sources": [
+          "ctrs/understanding.txt"
+        ]
+      },
+      {
+        "id": "C2",
+        "name": "人际回应与共情",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "尊重并容纳体验；不说教、否定或羞辱。",
+        "sources": [
+          "ctrs/interpersonal_effectiveness.txt"
+        ]
+      },
+      {
+        "id": "C3",
+        "name": "协作与自主性",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "让来访者参与目标与方向的选择，允许拒绝。",
+        "sources": [
+          "ctrs/collaboration.txt"
+        ]
+      },
+      {
+        "id": "C4",
+        "name": "焦点与当前推进",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "围绕当前需要保持焦点；澄清和容纳也可构成推进，不要求每轮纠正认知。",
+        "sources": [
+          "ctrs/focus.txt"
+        ]
+      },
+      {
+        "id": "C5",
+        "name": "引导性发现",
+        "mandatory": false,
+        "applicable_when": "当前有具体想法、解释、信念或预测，且探索符合当前需要",
+        "standard": "邀请检查证据、考虑替代解释并形成自己的结论；不辩论或灌输正确答案。",
+        "sources": [
+          "ctrs/guided_discovery.txt"
+        ]
+      },
+      {
+        "id": "C6",
+        "name": "策略与行为尝试",
+        "mandatory": false,
+        "applicable_when": "已进入干预或行动协商，或正在回顾相关尝试",
+        "standard": "策略有上下文依据、可行且经协商；不因技术更多而加分。",
+        "sources": [
+          "ctrs/strategy.txt"
+        ]
+      }
+    ]
+  },
+  "het": {
+    "name": "人本—存在主义疗法（Humanistic–Existential Therapy）",
+    "scale": [
+      1,
+      7
+    ],
+    "items": [
+      {
+        "id": "H1",
+        "name": "理解感受",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "准确贴近感受，推测保持可纠正；不假定对方已经感到被理解。",
+        "sources": [
+          "tes/understanding feelings.txt"
+        ]
+      },
+      {
+        "id": "H2",
+        "name": "接纳与不评判",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "容纳矛盾和选择，不否定、羞辱或急于替对方解决。",
+        "sources": [
+          "tes/acceptance of feelings.txt"
+        ]
+      },
+      {
+        "id": "H3",
+        "name": "跟随与回应性",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "跟随来访者当前关注和节奏，留出表达空间；不强推自己的议程。",
+        "sources": [
+          "tes/responsiveness.txt"
+        ]
+      },
+      {
+        "id": "H4",
+        "name": "理解意义框架",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "理解其个人意义与价值，不以咨询师的解释替代来访者的定义。",
+        "sources": [
+          "tes/understanding cognitive framework.txt"
+        ]
+      },
+      {
+        "id": "H5",
+        "name": "文字中的温暖与真诚",
+        "mandatory": true,
+        "applicable_when": "每轮",
+        "standard": "只评价措辞中可见的尊重与关心，不推断语调、声音或非言语表现；不奖励空泛赞美。",
+        "sources": [
+          "tes/warmth.txt"
+        ]
+      },
+      {
+        "id": "H6",
+        "name": "体验与意义探索",
+        "mandatory": false,
+        "applicable_when": "当前有需要展开的体验、意义、价值、选择或存在性困扰",
+        "standard": "邀请自主探索，保持开放；不强行深刻化或要求立刻找到人生意义。",
+        "sources": [
+          "tes/attuned to client‘s inner world.txt"
+        ]
+      }
+    ]
+  }
+}

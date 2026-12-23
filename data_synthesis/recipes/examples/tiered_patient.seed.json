@@ -1,0 +1,7 @@
+{
+  "schema_version": "counselor.patient-seed/v1",
+  "component_id": "tiered_patient",
+  "case_id": "synthetic-work-stress",
+  "course_id": "synthetic-course",
+  "persona_id": "mom-lihua"
+}
