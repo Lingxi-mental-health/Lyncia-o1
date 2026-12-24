@@ -1202,7 +1202,7 @@ index db8255b2..48848971 100644
      async def offload(self):
          self._offload_local()
 diff --git a/relax/engine/rollout/data_source.py b/relax/engine/rollout/data_source.py
-index ad790216..402b06ce 100644
+index ad790216..1d36616a 100644
 --- a/relax/engine/rollout/data_source.py
 +++ b/relax/engine/rollout/data_source.py
 @@ -1,6 +1,7 @@
@@ -1332,7 +1332,7 @@ index ad790216..402b06ce 100644
              return
  
          path = os.path.join(self.args.load, f"dataset/global_dataset_state_dict_{rollout_id}.pt")
-@@ -272,11 +336,37 @@ class RolloutDataSource(DataSource):
+@@ -272,11 +336,36 @@ class RolloutDataSource(DataSource):
                  logger.warning(f"Loading dataset state from legacy path {legacy_path} (new path: dataset/)")
                  path = legacy_path
              else:
@@ -1342,9 +1342,8 @@ index ad790216..402b06ce 100644
  
          logger.info(f"load metadata from {path}")
 -        state_dict = torch.load(path)
-+        # Local training checkpoints may contain metadata/tensors outside the
-+        # restricted weights-only format; preserve the existing trusted-file load.
-+        state_dict = torch.load(path, weights_only=False)
++        # Reject legacy Python objects instead of silently enabling pickle execution.
++        state_dict = torch.load(path, map_location="cpu", weights_only=True)
 +        self._coverage_pending = {}
 +        self._coverage_completed = {}
 +        self._coverage_replay = []

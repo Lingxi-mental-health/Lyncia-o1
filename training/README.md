@@ -203,3 +203,7 @@ at creation time. Never derive trust from a downloaded checkpoint, its
 receipt or scripts bundled with it. Use absolute paths without symlinks
 and owner-controlled files without group or other write permissions.
 Missing digests stop review before deserialization.
+
+Rebuild the isolated Relax provider in a fresh output directory for the
+updated dataset loader. Legacy replay or dataset files requiring arbitrary
+Python objects will fail restricted loading. Do not disable the restriction.

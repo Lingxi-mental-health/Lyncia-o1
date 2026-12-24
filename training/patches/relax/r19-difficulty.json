@@ -7,5 +7,5 @@
     "relax/backends/megatron/actor.py": "bd0f33a416a48fe2c46e353d39229e0a6b248eaa3e527100bfb70862f130635e",
     "relax/agentic/pipeline/prepare.py": "d3ccb240d8ab67dd7e8735193eaa348f01b3ad01703e319a6463d510ee9f188d"
   },
-  "patched_tree": "e68dfb984c16d23e62ae757cf2396da45fa96a26"
+  "patched_tree": "f5f51e2b8cae2a9c030e3fd9cdeb2997e2b7e42d"
 }
