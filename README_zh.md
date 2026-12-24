@@ -22,6 +22,8 @@
 
 ---
 
+> 本仓库自有代码采用 [CC BY-NC 4.0](LICENSE)，仅限非商业用途。模型仅供研究，非医疗器械，不能替代诊断、治疗或危机干预。如有紧迫危险，请立即联系当地紧急救援服务。详见[模型卡](https://huggingface.co/Lyncia/lyncia-o1#intended-use-and-safety)。
+
 ## 📖 简介
 
 **Lyncia-o1** 是一个中文多轮次心理咨询模型：先做监督微调，再用 GSPO 强化学习在交互中优化，

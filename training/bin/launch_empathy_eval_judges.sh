@@ -10,6 +10,7 @@ done < <(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
 mkdir -p "$output"
 export PYTHONDONTWRITEBYTECODE=1
 export PATH="$runtime/bin:$PATH" CUDA_HOME="$runtime"
+"$runtime/bin/python" "$(dirname "${BASH_SOURCE[0]}")/../harness_rl/util/private_host.py" "${SGLANG_HOST:-127.0.0.1}"
 export LD_LIBRARY_PATH="$runtime/lib/python3.12/site-packages/torch/lib:$runtime/lib/python3.12/site-packages/nvidia/nccl/lib:$runtime/lib/python3.12/site-packages/nvidia/cudnn/lib:$runtime/lib/python3.12/site-packages/nvidia/cublas/lib:$runtime/lib:${LD_LIBRARY_PATH:-}"
 for gpu in {0..7}; do
     CUDA_VISIBLE_DEVICES="$gpu" nohup "$runtime/bin/python" -m sglang.launch_server \

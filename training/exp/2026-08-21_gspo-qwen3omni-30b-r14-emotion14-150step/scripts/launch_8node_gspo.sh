@@ -352,6 +352,8 @@ detect_role() {
 # =============================================================================
 run_emotion() {
     local myrank myip; myrank="$(resolve_rank)"; myip="$(resolve_host_ip)"
+    myip="${SGLANG_HOST:-${myip:?set SGLANG_HOST}}"
+    python "$HARNESS_DIR/harness_rl/util/private_host.py" "$myip" || die "invalid SGLang host"
     log "role=emotion (rank=${myrank:-?} ip=${myip}) — launching SGLang (${EMOTION_SERVED_NAME}, tp${EMOTION_TP} dp${EMOTION_DP}, :${EMOTION_PORT})"
     need_rdv && rdv_write "$myrank" "$myip"
     sleep 2
@@ -374,7 +376,7 @@ run_emotion() {
         "${emotion_model_override[@]}" \
         --served-model-name "${EMOTION_SERVED_NAME}" \
         --tp "${EMOTION_TP}" --dp "${EMOTION_DP}" \
-        --host "${SGLANG_HOST:-${myip:?set SGLANG_HOST}}" --port "${EMOTION_PORT}" \
+        --host "$myip" --port "${EMOTION_PORT}" \
         --attention-backend triton --sampling-backend pytorch \
         "${emotion_graph_args[@]}" --mem-fraction-static "${EMOTION_MEM_FRACTION:-0.85}" \
         2>&1 | tee "${elog}"
@@ -401,6 +403,8 @@ run_patient() {
         *) die 'PATIENT_MAMBA_SCHEDULER_STRATEGY must be no_buffer or extra_buffer';;
     esac
     local myrank myip; myrank="$(resolve_rank)"; myip="$(resolve_host_ip)"
+    myip="${SGLANG_HOST:-${myip:?set SGLANG_HOST}}"
+    python "$HARNESS_DIR/harness_rl/util/private_host.py" "$myip" || die "invalid SGLang host"
     log "role=patient (rank=${myrank:-?} ip=${myip}) — launching SGLang (${PATIENT_SERVED_NAME}, tp${PATIENT_TP} dp${PATIENT_DP}, :${PATIENT_PORT})"
     need_rdv && rdv_write "$myrank" "$myip"   # let the head discover us (non-BML only)
     sleep 2
@@ -426,7 +430,7 @@ run_patient() {
         --model-path "${PATIENT_MODEL}" \
         --served-model-name "${PATIENT_SERVED_NAME}" \
         --tp "${PATIENT_TP}" --dp "${PATIENT_DP}" \
-        --host "${SGLANG_HOST:-${myip:?set SGLANG_HOST}}" --port "${PATIENT_PORT}" \
+        --host "$myip" --port "${PATIENT_PORT}" \
         --attention-backend triton --sampling-backend pytorch \
         "${patient_graph_args[@]}" --mem-fraction-static "${PATIENT_MEM_FRACTION:-0.85}" \
         2>&1 | tee "${plog}"

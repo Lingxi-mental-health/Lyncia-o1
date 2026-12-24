@@ -7,6 +7,7 @@ umask 077
 mkdir -p "$LOG_DIR"
 SP=$("$RELAX_ENV/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
 export PATH=$RELAX_ENV/bin:/usr/local/bin:/usr/bin:/bin
+"$RELAX_ENV/bin/python" "$(dirname "${BASH_SOURCE[0]}")/../harness_rl/util/private_host.py" "${SGLANG_HOST:-127.0.0.1}"
 export LD_LIBRARY_PATH="$SP/torch/lib:$SP/nvidia/nccl/lib:$SP/nvidia/cudnn/lib:$SP/nvidia/cublas/lib:$SP/nvidia/nvshmem/lib:$RELAX_ENV/targets/x86_64-linux/lib:/usr/local/cuda/lib64:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
 export CUDA_HOME=$RELAX_ENV
 # sglang JIT kernels link -lcudart via ld search path; without this the build

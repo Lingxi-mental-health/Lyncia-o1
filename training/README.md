@@ -183,3 +183,23 @@ For C2–C6 pass `--load /absolute/output_root/C1/checkpoints` with the immediat
 preceding stage substituted. A same-stage resume requires the original journal,
 the stage's own checkpoint directory and `--resume-update` with its saved zero-based ID.
 The historical handoff scripts in `exp/` are separate from this workflow.
+
+## Training security
+
+Use loopback for local SGLang services. For multi-node jobs, use the node's
+RFC 1918 IPv4 address and firewall all HTTP and distributed ports to the
+training nodes only (C7 uses 30001–30008 and 31001–31008). Do not publish
+ports, expose a proxy or forward traffic from untrusted networks. These
+helpers do not authenticate clients.
+
+Replay uses restricted tensor loading. For native refill review, use only
+your own trusted local training outputs. Native objects can execute code.
+For each of the two reviewed steps, supply the producer's SHA-256 digests
+through the trusted launch environment, for example
+`R19_TRUSTED_COMMON_SHA256_200` for `iter_0000200/common.pt` and
+`R19_TRUSTED_METADATA_SHA256_200` for `iter_0000200/.metadata`.
+Replace 200 with the actual step number. Keep these values independently
+at creation time. Never derive trust from a downloaded checkpoint, its
+receipt or scripts bundled with it. Use absolute paths without symlinks
+and owner-controlled files without group or other write permissions.
+Missing digests stop review before deserialization.

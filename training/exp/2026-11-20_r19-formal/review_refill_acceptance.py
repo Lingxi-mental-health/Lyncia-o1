@@ -13,6 +13,7 @@ import pickle
 import re
 from typing import Any
 
+from harness_rl.util.checkpoint_input import verified_bytes
 from harness_rl.r19_curriculum import digest
 from harness_rl.r19_journal import Journal
 from harness_rl.r19_recovery import inventory, verify_checkpoint, harness_source_hash
@@ -131,9 +132,12 @@ def review(
                 or receipt["batch_hash"] != digest(batch)
             ):
                 raise ValueError("acceptance checkpoint/batch identity changed")
-            common = torch.load(checkpoint / "common.pt", map_location="cpu", weights_only=False)
-            with (checkpoint / ".metadata").open("rb") as stream:
-                keys = pickle.load(stream).state_dict_metadata
+            common_bytes = verified_bytes(checkpoint / "common.pt", receipt["files"], step)
+            metadata = verified_bytes(checkpoint / ".metadata", receipt["files"], step)
+            # Native Megatron state and DCP metadata need Python objects.
+            # Both byte strings must match independently trusted local digests.
+            common = torch.load(io.BytesIO(common_bytes), map_location="cpu", weights_only=False)
+            keys = pickle.loads(metadata).state_dict_metadata
             state = dict(
                 iteration=common["iteration"],
                 scheduler_steps=common["opt_param_scheduler"]["num_steps"],

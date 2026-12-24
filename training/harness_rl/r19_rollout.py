@@ -81,7 +81,7 @@ def load_groups(sha: str, store: Journal | None = None) -> list[list[Any]]:
 
     # Trusted owner-only, hash-verified artifacts from this run, never user uploads.
     rows = torch.load(
-        io.BytesIO((store or journal()).read_blob(sha)), weights_only=False, map_location="cpu"
+        io.BytesIO((store or journal()).read_blob(sha)), weights_only=True, map_location="cpu"
     )
     return [[Sample.from_dict(row) for row in group] for group in rows]
 

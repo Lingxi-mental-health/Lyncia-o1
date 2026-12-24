@@ -22,6 +22,8 @@
 
 ---
 
+> Original code is available for non-commercial use under [CC BY-NC 4.0](LICENSE). The model is for research only. It is not a medical device and cannot replace professional diagnosis, treatment or crisis care. In immediate danger, contact local emergency services. See [safety and evaluation limits](https://huggingface.co/Lyncia/lyncia-o1#intended-use-and-safety).
+
 ## 📖 Overview
 
 **Lyncia-o1** is a Chinese multi-session psychological counseling model trained with

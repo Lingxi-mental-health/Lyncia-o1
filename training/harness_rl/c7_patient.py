@@ -14,6 +14,8 @@ import sys
 import time
 from urllib.parse import urlsplit
 
+from harness_rl.util.private_host import private_host
+
 REPLICAS = 8
 HTTP_PORT = 30001
 NCCL_PORT = 31001
@@ -48,8 +50,9 @@ def replica_commands(arguments: list[str]) -> list[list[str]]:
     parser.add_argument("--host", required=True)
     parser.add_argument("--port", type=int, required=True)
     known, extra = parser.parse_known_args(arguments)
-    if (known.tp, known.dp, known.host, known.port) != (1, REPLICAS, "0.0.0.0", HTTP_PORT):
-        raise ValueError("C7 patient recipe requires TP1/DP8 on 0.0.0.0:30001")
+    if (known.tp, known.dp, known.port) != (1, REPLICAS, HTTP_PORT):
+        raise ValueError("C7 patient recipe requires TP1/DP8 on port 30001")
+    private_host(known.host)
     return [
         [
             sys.executable,
@@ -96,7 +99,7 @@ def expand_endpoints(csv: str) -> str:
     return ",".join(endpoints)
 
 
-def check_ports(ports: list[int], ephemeral: tuple[int, int]) -> None:
+def check_ports(ports: list[int], ephemeral: tuple[int, int], host: str = "127.0.0.1") -> None:
     """Check the actual host range and occupied listeners before starting any GPU work."""
     low, high = ephemeral
     if not 0 < low <= high <= 65535:
@@ -108,8 +111,7 @@ def check_ports(ports: list[int], ephemeral: tuple[int, int]) -> None:
     with ExitStack() as stack:
         for port in ports:
             sock = stack.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
-            sock.bind(("0.0.0.0", port))
-            sock.listen(1)
+            sock.bind((private_host(host), port))
 
 
 def _signal_group(process: subprocess.Popen, signum: int) -> None:
@@ -182,7 +184,7 @@ def main(arguments: list[str] | None = None) -> int:
     commands = replica_commands(arguments)
     low, high = map(int, Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split())
     ports = [base + gpu for base in (HTTP_PORT, NCCL_PORT) for gpu in range(REPLICAS)]
-    check_ports(ports, (low, high))
+    check_ports(ports, (low, high), commands[0][commands[0].index("--host") + 1])
     print(
         json.dumps(
             {
